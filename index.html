@@ -671,12 +671,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-<div class="mobile-banner no-print" id="mobileBanner" role="region" aria-label="Mobile usage notice">
-  <div class="mobile-banner-text">
-    <strong>Mobile tip:</strong> Open directly in <b>Chrome</b> (Android) or <b>Safari</b> (iPhone/iPad)—avoid chat/email previews. Drafts stay in this browser; use <b>Print / Save as PDF</b> before clearing site data.
-  </div>
-  <button type="button" class="mobile-banner-dismiss" id="btnDismissMobileBanner" aria-label="Dismiss tip">Got it</button>
-</div>
+
 
 
 <div class="toolbar no-print">
@@ -2808,20 +2803,7 @@
     inp.style.pointerEvents = 'none';
   });
 
-  const mobileBanner = document.getElementById('mobileBanner');
-  const btnDismissMobileBanner = document.getElementById('btnDismissMobileBanner');
-  const bannerDismissKey = STORAGE_KEY + '_mobile_tip_dismissed';
-  try {
-    if (mobileBanner && localStorage.getItem(bannerDismissKey) === '1') {
-      mobileBanner.style.display = 'none';
-    }
-  } catch (e) {}
-  if (btnDismissMobileBanner && mobileBanner) {
-    btnDismissMobileBanner.addEventListener('click', () => {
-      mobileBanner.style.display = 'none';
-      try { localStorage.setItem(bannerDismissKey, '1'); } catch (e) {}
-    });
-  }
+
 
 
   // --- Sequential Step-by-Step Workflow Controller ---
