@@ -660,8 +660,21 @@
     .ocr-controls { width: 100%; }
     .ocr-controls select, .ocr-file-label { flex: 1 1 auto; }
     .blank-days-grid { grid-template-columns: 1fr; }
-    .page { padding: 12px 8px; -webkit-overflow-scrolling: touch; }
-    .table-claim, .table-daily { min-width: 660px; }
+    .page-preview-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0 10px 0;
+    }
+    .page {
+      width: 8.5in !important;
+      min-width: 8.5in !important;
+      padding: 0.4in 0.55in 0.35in 0.55in !important;
+      margin: 10px auto !important;
+      transform-origin: top left;
+      overflow: visible !important;
+    }
+    .table-claim, .table-daily { min-width: 0 !important; width: 100% !important; }
   }
   @media print {
     .mobile-banner { display: none !important; }
@@ -682,7 +695,7 @@
   </div>
   <div class="toolbar-left">
     <span class="save-status" id="saveStatus">Auto-save ready</span>
-    
+    <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
   </div>
 </div>
 
@@ -831,8 +844,24 @@
     <div class="ocr-progress-bar" id="ocrProgressBar"></div>
     <div class="ocr-progress-text" id="ocrProgressText">Preparing OCR...</div>
   </div>
-  <div id="step3Header" style="display:none; font-weight:bold; font-size:9.8pt; color:#1e293b; margin-top:10px; border-top:1px solid #e2e8f0; padding-top:8px;">Step 3: Review Worked Days</div>
-  <div class="ocr-review" id="ocrReview">
+  <div id="ocrSummaryBar" style="display:none; margin-top:8px; font-size:8.6pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
+  <div class="extra-panel no-print" id="step5Panel" style="display:none; margin:14px 0 0 0;">
+    <div class="extra-panel-header"><span class="extra-panel-title">Step 5: Review Blank Days</span></div>
+    <div class="blank-days-panel" id="blankDaysPanel" style="border-top:none; padding-top:0; margin-top:0;">
+    <div class="blank-days-title">Blank Days (Select a status for each blank day):</div>
+    <div class="blank-days-grid" id="blankDaysGrid"></div>
+  </div>
+  </div>
+  <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn" id="btnEditClaimedDays" style="display:none;">Edit Claimed Days</button>
+    <button type="button" class="btn" id="btnEditBlankDays" style="display:none;">Edit Blank Days</button>
+    <button type="button" class="btn btn-primary" id="btnApplyOcr" style="display:none;">Confirmed</button>
+  </div>
+</div>
+
+<div class="extra-panel no-print" id="step3Panel" style="display:none; margin:14px 0 0 0;">
+    <div class="extra-panel-header"><span class="extra-panel-title">Step 3: Review Worked Days</span></div>
+    <div class="ocr-review" id="ocrReview" style="border-top:none; padding-top:0; margin-top:0;">
     <table class="ocr-review-table">
       <thead>
         <tr>
@@ -849,17 +878,8 @@
     <button type="button" class="ocr-raw-toggle" id="btnToggleRawOcr" style="display:none;">Show raw OCR text</button>
     <div class="ocr-raw-box" id="ocrRawBox"></div>
   </div>
-  <div id="step5Header" style="display:none; font-weight:bold; font-size:9.8pt; color:#1e293b; margin-top:10px; border-top:1px solid #e2e8f0; padding-top:8px;">Step 5: Review Blank Days</div>
-  <div class="blank-days-panel" id="blankDaysPanel">
-    <div class="blank-days-title">Blank Days (Select a status for each blank day):</div>
-    <div class="blank-days-grid" id="blankDaysGrid"></div>
+  <div id="step3Footer" style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;"></div>
   </div>
-  <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="btn" id="btnEditClaimedDays" style="display:none;">Edit Claimed Days</button>
-    <button type="button" class="btn" id="btnEditBlankDays" style="display:none;">Edit Blank Days</button>
-    <button type="button" class="btn btn-primary" id="btnApplyOcr" style="display:none;">Apply to Form</button>
-  </div>
-</div>
 
 <!-- Interactive Additional Amounts Panel (Hidden on Print) -->
 <div class="extra-panel no-print" id="extraPanel">
@@ -1402,7 +1422,7 @@
       els.extraEditorList.appendChild(row);
     });
     if (summaryEl) {
-      summaryEl.innerHTML = summaryParts.join(' &nbsp;|&nbsp; ');
+      summaryEl.innerHTML = '<ul style="margin:0; padding-left:18px;"><li>' + summaryParts.join('</li><li>') + '</li></ul>';
     }
     els.extraEditorList.querySelectorAll('.extra-inp').forEach(inp => {
       inp.addEventListener('input', () => {
@@ -1730,7 +1750,7 @@
       return;
     }
     ocrReview.style.display = 'block';
-    btnApplyOcr.style.display = 'inline-block';
+    btnApplyOcr.style.display = 'none';
     ocrParsedRows.forEach((row, idx) => {
       if (row.type === 'DG' || row.type === 'SG' || row.type === 'HA') return;
       const tr = document.createElement('tr');
@@ -2049,6 +2069,8 @@
     recalculate(true);
     saveState();
 
+    window.__ocrScanning = true;
+    syncSequentialSteps();
     ocrProgressWrap.style.display = 'block';
     ocrProgressBar.style.width = '5%';
     ocrProgressText.textContent = 'Starting OCR...';
@@ -2339,6 +2361,38 @@
       btnToggleRawOcr.textContent = 'Show raw OCR text';
     }
     renderOcrReview();
+    const sumBar = document.getElementById('ocrSummaryBar');
+    if (sumBar) {
+      const workedCnt = ocrParsedRows.filter(r => r.type !== 'DG' && r.type !== 'SG' && r.type !== 'HA').length;
+      const blankCnt = document.querySelectorAll('#blankDaysGrid .blank-day-card').length;
+      const availAll = !!(document.getElementById('chkAvailAllMonth') && document.getElementById('chkAvailAllMonth').checked);
+      const blankLine = availAll
+        ? '<li>Available all month</li>'
+        : '<li>' + blankCnt + ' blank day(s) detected</li>';
+      const dgCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'DG').length;
+      const haCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'HA').length;
+      const sgCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'SG').length;
+      const mText = (ocrTargetMonth && MONTH_NAMES[ocrTargetMonth.value]) ? MONTH_NAMES[ocrTargetMonth.value] : 'All Months';
+      const yText = (ocrTargetYear && ocrTargetYear.value) ? ocrTargetYear.value : ('20' + (document.getElementById('claimYear').value || '26'));
+      sumBar.innerHTML =
+        '<ul style="margin:0; padding-left:18px; line-height:1.55;">' +
+          '<li>' + escapeHtml(mText + ' ' + yText) + '</li>' +
+          '<li>' + files.length + ' screenshot(s) scanned</li>' +
+          '<li>' + workedCnt + ' worked day(s) detected</li>' +
+          blankLine +
+          '<li>' + dgCnt + ' DG detected</li>' +
+          '<li>' + haCnt + ' HA detected</li>' +
+          '<li>' + sgCnt + ' SG detected</li>' +
+        '</ul>';
+      sumBar.style.display = 'block';
+    }
+    window.__ocrScanning = false;
+    const availChk = document.getElementById('chkAvailAllMonth');
+    if (availChk && availChk.checked) {
+      stepDone[5] = true;
+    }
+    stepDone[2] = true;
+    syncSequentialSteps();
     ocrFileInput.value = '';
   });
 
@@ -2818,34 +2872,59 @@
 
   function setFinalPagesVisible(show) {
     formPagesList.forEach(p => { p.style.display = show ? 'flex' : 'none'; });
-    if (bottomPrintBarEl) bottomPrintBarEl.style.display = show ? 'block' : 'none';
+    
   }
 
   function syncSequentialSteps() {
-    // Step 1 is always visible
-    if (piPanelEl) piPanelEl.style.display = 'block';
-
-    // Step 2 (Screenshots) hidden until Step 1 completed
-    if (ocrPanelEl) ocrPanelEl.style.display = stepDone[1] ? 'block' : 'none';
-
-    // Step 3 (Review Worked Days) inside OCR panel
-    const step3Hdr = document.getElementById('step3Header');
-    const ocrRevEl = document.getElementById('ocrReview');
-    if (step3Hdr) step3Hdr.style.display = (stepDone[2] && !stepDone[3]) ? 'block' : 'none';
-    if (ocrRevEl && stepDone[3]) ocrRevEl.style.display = 'none';
-
-    // Step 4 (Claims) hidden until Step 3 completed
-    if (extraPanelEl) extraPanelEl.style.display = stepDone[3] ? 'block' : 'none';
-
-    // Step 5 (Review Blank Days) hidden until Step 4 completed
-    const step5Hdr = document.getElementById('step5Header');
-    const blankEl = document.getElementById('blankDaysPanel');
-    if (step5Hdr) step5Hdr.style.display = (stepDone[4] && !stepDone[5]) ? 'block' : 'none';
-    if (blankEl) {
-      if (!stepDone[4] || stepDone[5]) blankEl.style.display = 'none';
+    const availAllEl = document.getElementById('chkAvailAllMonth');
+    if (availAllEl && availAllEl.checked) {
+      stepDone[5] = true;
     }
 
-    // Step 6 (Jobs Held) hidden until Step 5 completed
+    if (piPanelEl) piPanelEl.style.display = 'block';
+    if (ocrPanelEl) ocrPanelEl.style.display = stepDone[1] ? 'block' : 'none';
+
+    const step3PanelEl = document.getElementById('step3Panel');
+    const ocrRevEl = document.getElementById('ocrReview');
+    const isScanning = !!window.__ocrScanning;
+    const showS3 = !isScanning && stepDone[2] && !stepDone[3];
+
+    // Hide red-circled Step 2 controls once Step 3 is populated, keeping Scan Summary visible
+    const ocrControlsEl = document.querySelector('.ocr-panel .ocr-controls');
+    const ocrHintEl = document.querySelector('.ocr-panel .ocr-hint');
+    const ocrActionsRow = btnApplyOcr ? btnApplyOcr.parentElement : null;
+    if (ocrControlsEl) ocrControlsEl.style.display = showS3 ? 'none' : 'flex';
+    if (ocrHintEl) ocrHintEl.style.display = showS3 ? 'none' : 'block';
+    if (ocrProgressWrap && showS3) ocrProgressWrap.style.display = 'none';
+    if (ocrActionsRow) ocrActionsRow.style.display = showS3 ? 'none' : 'flex';
+
+    if (step3PanelEl) {
+      step3PanelEl.style.display = showS3 ? 'block' : 'none';
+      const b3 = document.getElementById('btnDoneStep3');
+      const s3Footer = document.getElementById('step3Footer');
+      if (b3) {
+        if (s3Footer && b3.parentElement !== s3Footer) s3Footer.appendChild(b3);
+        b3.style.display = showS3 ? 'inline-block' : 'none';
+      }
+      if (ocrRevEl && showS3) ocrRevEl.style.display = 'block';
+    }
+    if (ocrRevEl && stepDone[3]) ocrRevEl.style.display = 'none';
+
+    // Step 4 (Claims) requires Step 3 confirmed
+    if (extraPanelEl) extraPanelEl.style.display = (stepDone[3] && !stepDone[4]) ? 'block' : 'none';
+
+    // Step 5 (Blank Days) requires Step 4 Confirmed AND not Available all month
+    const step5PanelEl = document.getElementById('step5Panel');
+    const blankEl = document.getElementById('blankDaysPanel');
+    const showStep5 = stepDone[4] && !stepDone[5] && !(availAllEl && availAllEl.checked);
+    if (step5PanelEl) step5PanelEl.style.display = showStep5 ? 'block' : 'none';
+    if (blankEl) blankEl.style.display = showStep5 ? 'block' : 'none';
+    if (btnApplyOcr) {
+      if (ocrActionsRow) ocrActionsRow.style.display = showStep5 ? 'flex' : (showS3 ? 'none' : 'flex');
+      btnApplyOcr.style.display = showStep5 ? 'inline-block' : 'none';
+    }
+
+    // Step 6 (Jobs Held) requires Step 5 done
     if (jobPanelEl) jobPanelEl.style.display = stepDone[5] ? 'block' : 'none';
 
     const allDone = stepDone[1] && stepDone[2] && stepDone[3] && stepDone[4] && stepDone[5] && stepDone[6];
@@ -2877,10 +2956,8 @@
   const _ocrInp = document.getElementById('ocrFileInput');
   if (_ocrInp) {
     _ocrInp.addEventListener('change', () => {
-      setTimeout(() => {
-        stepDone[2] = true;
-        syncSequentialSteps();
-      }, 300);
+      window.__ocrScanning = true;
+      syncSequentialSteps();
     });
   }
 
@@ -2895,6 +2972,29 @@
     btnS3.style.display = 'none';
     ocrActionsBar.insertBefore(btnS3, document.getElementById('btnApplyOcr'));
     btnS3.addEventListener('click', () => {
+      // Apply worked rows to daily form before advancing to Step 4
+      const dayTotals = {};
+      ocrParsedRows.forEach(row => {
+        if (row.type === 'DG' || row.type === 'SG' || row.type === 'HA') return;
+        const d = parseInt(row.day, 10);
+        if (d >= 1 && d <= 31) {
+          if (!dayTotals[d]) dayTotals[d] = { pos: [], mins: 0, earn: 0 };
+          dayTotals[d].mins += toMinutes(row.hours);
+          dayTotals[d].earn += parseNum(row.earn);
+          if (row.pos && !dayTotals[d].pos.includes(row.pos)) dayTotals[d].pos.push(row.pos);
+        }
+      });
+      Object.keys(dayTotals).forEach(d => {
+        const data = dayTotals[d];
+        const posEl = document.querySelector('.daily-pos[data-day="' + d + '"]');
+        const hrsEl = document.querySelector('.daily-hrs[data-day="' + d + '"]');
+        const earnEl = document.querySelector('.daily-earn[data-day="' + d + '"]');
+        if (posEl && data.pos.length) posEl.value = data.pos.join(', ');
+        if (hrsEl && data.mins !== 0) hrsEl.value = formatHrMin(data.mins);
+        if (earnEl) earnEl.value = data.earn.toFixed(2);
+      });
+      recalculate(true);
+      saveState();
       stepDone[3] = true;
       syncSequentialSteps();
     });
@@ -2914,7 +3014,7 @@
     btnS4.type = 'button';
     btnS4.className = 'btn btn-primary';
     btnS4.id = 'btnDoneClaimsStep';
-    btnS4.textContent = 'Done';
+    btnS4.textContent = 'Confirmed';
     extraHdrDiv.appendChild(btnS4);
     btnS4.addEventListener('click', () => {
       stepDone[4] = true;
@@ -2924,6 +3024,8 @@
       if (sum) sum.style.display = 'block';
       const editBtn = document.getElementById('btnEditExtraToggle');
       if (editBtn) editBtn.textContent = 'Edit';
+      btnS4.style.display = 'none';
+      if (extraPanelEl) extraPanelEl.style.display = 'none';
       syncSequentialSteps();
     });
   }
@@ -2931,6 +3033,8 @@
   if (_btnEditExtra) {
     _btnEditExtra.addEventListener('click', () => {
       stepDone[4] = false;
+      const b4 = document.getElementById('btnDoneClaimsStep');
+      if (b4) b4.style.display = 'inline-block';
       syncSequentialSteps();
     });
   }
@@ -2962,6 +3066,36 @@
     });
   }
 
+
+  // Auto-scale form preview pages on narrow mobile screens so nothing is chopped off
+  function autoScalePreviewPages() {
+    const pages = Array.from(document.querySelectorAll('.page'));
+    if (!pages.length) return;
+    const isMobile = window.innerWidth < 840;
+    pages.forEach(p => {
+      if (isMobile) {
+        const pagePxWidth = 8.5 * 96; // 816px
+        const availWidth = Math.max(300, window.innerWidth - 16);
+        const scale = Math.min(1, availWidth / pagePxWidth);
+        p.style.zoom = scale;
+        p.style.boxShadow = '0 2px 10px rgba(0,0,0,0.12)';
+        p.style.marginLeft = 'auto';
+        p.style.marginRight = 'auto';
+      } else {
+        p.style.zoom = '';
+      }
+    });
+  }
+  window.addEventListener('resize', autoScalePreviewPages);
+  window.addEventListener('orientationchange', autoScalePreviewPages);
+  setTimeout(autoScalePreviewPages, 100);
+  // Ensure pages rescale whenever final preview becomes visible
+  const _origSetFinal = setFinalPagesVisible;
+  setFinalPagesVisible = function(show) {
+    _origSetFinal(show);
+    if (show) setTimeout(autoScalePreviewPages, 50);
+  };
+
   syncPersonalInfoFromForm();
 
   // Auto-fill Employee Signature Date on Print / Save as PDF
@@ -2988,10 +3122,7 @@
 })();
 </script>
 
-<div class="bottom-print-bar no-print" id="bottomPrintBar" style="display:none; max-width:8.5in; margin:20px auto 30px auto; padding:14px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-  <div style="font-size:9.5pt; font-weight:bold; color:#1e293b; margin-bottom:10px;">All steps complete — review the form above, then print or save as PDF.</div>
-  <button type="button" class="btn btn-primary" id="btnPrintPdf" style="padding:12px 24px; font-size:10.5pt;">Print / Save as PDF</button>
-</div>
+
 
 </body>
 </html>
