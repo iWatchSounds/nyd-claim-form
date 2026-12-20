@@ -579,25 +579,30 @@
     .pi-panel { display: none !important; }
   }
 
-  /* Print Styles: strict 2 pages */
-  @page { size: letter portrait; margin: 0.35in 0.5in 0.3in 0.5in; }
+  /* Print Styles: strict 2 pages, full-page fit */
+  @page { size: letter portrait; margin: 0.25in 0.35in 0.25in 0.35in; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-    body { background: #fff; padding: 0; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
     .no-print, .toolbar, .extra-panel, .ocr-panel, .job-panel, .sig-clear-btn { display: none !important; }
     input::placeholder { color: transparent !important; }
     .page {
       width: 100% !important;
-      min-height: 10.15in !important;
-      height: 10.15in !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      min-height: 10.4in !important;
+      height: 10.4in !important;
+      zoom: 1 !important;
+      transform: none !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: space-between !important;
       margin: 0 !important;
-      padding: 0 !important;
+      padding: 0.1in 0.15in !important;
       box-shadow: none !important;
       page-break-after: always;
-      overflow: visible;
+      break-after: page;
+      overflow: hidden !important;
     }
     .page:last-child { page-break-after: avoid; }
     /* Page 1 balanced fit */
@@ -690,7 +695,7 @@
 <div class="toolbar no-print">
   <div class="toolbar-left">
     <span class="toolbar-title">NYD Claim Form</span>
-    <button type="button" class="btn btn-danger" id="btnClearDaily">Clear Daily</button>
+    <button type="button" class="btn btn-danger" id="btnClearDaily">Clear Monthly Claim</button>
     <button type="button" class="btn" id="btnReset">Reset Defaults</button>
   </div>
   <div class="toolbar-left">
@@ -800,6 +805,23 @@
   </div>
 </div>
 
+<!-- Job Held / Position or Higher Schedule Panel (Hidden on Print) -->
+<div class="job-panel no-print" id="jobPanel">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 2: Jobs Held</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;" id="jobHeaderActions">
+      <button type="button" class="btn" id="btnEditJobRanges" style="display:none;">Edit</button>
+      <button type="button" class="btn btn-success" id="btnAddJobRange">+ Add Job</button>
+      <button type="button" class="btn btn-primary" id="btnApplyJobRanges">Apply</button>
+    </div>
+  </div>
+  <div id="jobSummaryBar" style="display:none; font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
+  <div id="jobFormBody">
+    <div id="jobRangesList"></div>
+    
+  </div>
+</div>
+
 <!-- Time Slip Screenshot Scanner Panel (Hidden on Print) -->
 <div class="ocr-panel no-print">
   <div class="ocr-header">
@@ -807,6 +829,7 @@
     <div class="ocr-controls">
       <label for="ocrTargetMonth" style="font-size:8.4pt;font-weight:bold;color:#1e293b;">Claim Month:</label>
       <select id="ocrTargetMonth" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:8.6pt;font-weight:bold;background:#fff;">
+        <option value="" selected>-- Select Month --</option>
         <option value="ALL">All Months</option>
         <option value="01">01 - January</option>
         <option value="02">02 - February</option>
@@ -818,14 +841,15 @@
         <option value="08">08 - August</option>
         <option value="09">09 - September</option>
         <option value="10">10 - October</option>
-        <option value="11" selected>11 - November</option>
+        <option value="11">11 - November</option>
         <option value="12">12 - December</option>
       </select>
       <label for="ocrTargetYear" style="font-size:8.4pt;font-weight:bold;color:#1e293b;">Year:</label>
       <select id="ocrTargetYear" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:8.6pt;font-weight:bold;background:#fff;">
+        <option value="" selected>-- Select Year --</option>
         <option value="2024">2024</option>
         <option value="2025">2025</option>
-        <option value="2026" selected>2026</option>
+        <option value="2026">2026</option>
         <option value="2027">2027</option>
         <option value="2028">2028</option>
         <option value="2029">2029</option>
@@ -845,7 +869,15 @@
     <div class="ocr-progress-text" id="ocrProgressText">Preparing OCR...</div>
   </div>
   <div id="ocrSummaryBar" style="display:none; margin-top:8px; font-size:8.6pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
-  <div class="extra-panel no-print" id="step5Panel" style="display:none; margin:14px 0 0 0;">
+  <div class="job-panel no-print" id="step5SummaryCard" style="display:none;">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 5: Review Blank Days</span>
+    <button type="button" class="btn" id="btnEditStep5Card">Edit</button>
+  </div>
+  <div id="step5SummaryText" style="font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;">Blank days confirmed.</div>
+</div>
+
+<div class="extra-panel no-print" id="step5Panel" style="display:none; margin:14px 0 0 0;">
     <div class="extra-panel-header"><span class="extra-panel-title">Step 5: Review Blank Days</span></div>
     <div class="blank-days-panel" id="blankDaysPanel" style="border-top:none; padding-top:0; margin-top:0;">
     <div class="blank-days-title">Blank Days (Select a status for each blank day):</div>
@@ -857,6 +889,14 @@
     <button type="button" class="btn" id="btnEditBlankDays" style="display:none;">Edit Blank Days</button>
     <button type="button" class="btn btn-primary" id="btnApplyOcr" style="display:none;">Confirmed</button>
   </div>
+</div>
+
+<div class="job-panel no-print" id="step3SummaryCard" style="display:none;">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 3: Review Worked Days</span>
+    <button type="button" class="btn" id="btnEditStep3Card">Edit</button>
+  </div>
+  <div id="step3SummaryText" style="font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;">Worked days confirmed.</div>
 </div>
 
 <div class="extra-panel no-print" id="step3Panel" style="display:none; margin:14px 0 0 0;">
@@ -882,6 +922,14 @@
   </div>
 
 <!-- Interactive Additional Amounts Panel (Hidden on Print) -->
+<div class="job-panel no-print" id="step4SummaryCard" style="display:none;">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 4: Claims (DG, HA, and SG)</span>
+    <button type="button" class="btn" id="btnEditStep4Card">Edit</button>
+  </div>
+  <div id="step4SummaryText" style="font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;">Claims confirmed.</div>
+</div>
+
 <div class="extra-panel no-print" id="extraPanel">
   <div class="extra-panel-header">
     <span class="extra-panel-title">Step 4: Claims (DG, HA, and SG)</span>
@@ -901,23 +949,6 @@
     <div id="extraEditorList"></div>
   </div>
   <p class="extra-empty" id="extraEmptyHint" style="display:none;"></p>
-</div>
-
-<!-- Job Held / Position or Higher Schedule Panel (Hidden on Print) -->
-<div class="job-panel no-print" id="jobPanel">
-  <div class="job-panel-header">
-    <span class="job-panel-title">Step 6: Jobs Held</span>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;" id="jobHeaderActions">
-      <button type="button" class="btn" id="btnEditJobRanges" style="display:none;">Edit</button>
-      <button type="button" class="btn btn-success" id="btnAddJobRange">+ Add Job</button>
-      <button type="button" class="btn btn-primary" id="btnApplyJobRanges">Apply</button>
-    </div>
-  </div>
-  <div id="jobSummaryBar" style="display:none; font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
-  <div id="jobFormBody">
-    <div id="jobRangesList"></div>
-    
-  </div>
 </div>
 
 <!-- PAGE 1 -->
@@ -1596,8 +1627,8 @@
       daily,
       extraItems,
       jobRanges,
-      ocrTargetMonth: ocrTargetMonth ? ocrTargetMonth.value : '11',
-      ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '2026',
+      ocrTargetMonth: ocrTargetMonth ? ocrTargetMonth.value : '',
+      ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '',
       chkAvailAllMonth: document.getElementById('chkAvailAllMonth') ? document.getElementById('chkAvailAllMonth').checked : false,
       lastJobHeld: localStorage.getItem(STORAGE_KEY + '_last_job') || '',
       signatureDataUrl
@@ -1649,7 +1680,7 @@
   document.getElementById('btnAddExtraInline').addEventListener('click', addExtraRow);
   const _btnRecalc = document.getElementById('btnRecalc'); if (_btnRecalc) _btnRecalc.addEventListener('click', () => { recalculate(true); saveState(); });
   document.getElementById('btnClearDaily').addEventListener('click', () => {
-    if (!confirm('Clear daily entries, screenshots, blank days, jobs held, and DG, HA, and SG claims?')) return;
+    if (!confirm('Clear Monthly Claim? This will remove all saved info except your Personal Information.')) return;
     // Clear daily rows (including Position or Higher)
     for (let d = 1; d <= 31; d++) {
       document.querySelector('.daily-pos[data-day="' + d + '"]').value = '';
@@ -2610,7 +2641,7 @@
     }
 
     if (summary) {
-      summary.innerHTML = parts.length ? parts.join(' &nbsp;|&nbsp; ') : 'No jobs set.';
+      summary.innerHTML = parts.length ? '<ul style="margin:0; padding-left:18px; line-height:1.55;"><li>' + parts.join('</li><li>') + '</li></ul>' : 'No jobs set.';
       summary.style.display = 'block';
     }
     if (body) body.style.display = 'none';
@@ -2882,7 +2913,8 @@
     }
 
     if (piPanelEl) piPanelEl.style.display = 'block';
-    if (ocrPanelEl) ocrPanelEl.style.display = stepDone[1] ? 'block' : 'none';
+    if (jobPanelEl) jobPanelEl.style.display = stepDone[1] ? 'block' : 'none';
+    if (ocrPanelEl) ocrPanelEl.style.display = (stepDone[1] && stepDone[6]) ? 'block' : 'none';
 
     const step3PanelEl = document.getElementById('step3Panel');
     const ocrRevEl = document.getElementById('ocrReview');
@@ -2898,6 +2930,8 @@
     if (ocrProgressWrap && showS3) ocrProgressWrap.style.display = 'none';
     if (ocrActionsRow) ocrActionsRow.style.display = showS3 ? 'none' : 'flex';
 
+    const s3Card = document.getElementById('step3SummaryCard');
+    const s3SumText = document.getElementById('step3SummaryText');
     if (step3PanelEl) {
       step3PanelEl.style.display = showS3 ? 'block' : 'none';
       const b3 = document.getElementById('btnDoneStep3');
@@ -2908,30 +2942,81 @@
       }
       if (ocrRevEl && showS3) ocrRevEl.style.display = 'block';
     }
-    if (ocrRevEl && stepDone[3]) ocrRevEl.style.display = 'none';
+    if (s3Card) {
+      const showS3Card = stepDone[2] && stepDone[3];
+      s3Card.style.display = showS3Card ? 'block' : 'none';
+      if (showS3Card && s3SumText) {
+        const cnt = (lastAppliedClaimedRows && lastAppliedClaimedRows.length) ? lastAppliedClaimedRows.length : ocrParsedRows.length;
+        s3SumText.textContent = cnt ? (cnt + ' worked row(s) confirmed.') : 'Worked days confirmed.';
+      }
+    }
 
-    // Step 4 (Claims) requires Step 3 confirmed
+    // Step 4 (Claims) stays in its own section; once confirmed, show a compact Edit card
+    const s4Card = document.getElementById('step4SummaryCard');
     if (extraPanelEl) extraPanelEl.style.display = (stepDone[3] && !stepDone[4]) ? 'block' : 'none';
+    if (s4Card) s4Card.style.display = stepDone[4] ? 'block' : 'none';
 
-    // Step 5 (Blank Days) requires Step 4 Confirmed AND not Available all month
+    // Step 5 (Blank Days) requires Step 4 Confirmed AND not Available all month; once confirmed, keep a compact Edit card
     const step5PanelEl = document.getElementById('step5Panel');
     const blankEl = document.getElementById('blankDaysPanel');
-    const showStep5 = stepDone[4] && !stepDone[5] && !(availAllEl && availAllEl.checked);
+    const s5Card = document.getElementById('step5SummaryCard');
+    const s5SumText = document.getElementById('step5SummaryText');
+    const isAvailAll = !!(availAllEl && availAllEl.checked);
+    const showStep5 = stepDone[4] && !stepDone[5];
     if (step5PanelEl) step5PanelEl.style.display = showStep5 ? 'block' : 'none';
     if (blankEl) blankEl.style.display = showStep5 ? 'block' : 'none';
+    if (s5Card) {
+      const showS5Card = stepDone[4] && stepDone[5];
+      s5Card.style.display = showS5Card ? 'block' : 'none';
+      if (showS5Card && s5SumText) {
+        if (isAvailAll) {
+          s5SumText.textContent = 'Available all month.';
+        } else {
+          const bCnt = document.querySelectorAll('#blankDaysGrid .blank-day-card').length;
+          s5SumText.textContent = bCnt ? (bCnt + ' blank day(s) confirmed.') : 'Blank days confirmed.';
+        }
+      }
+    }
     if (btnApplyOcr) {
-      if (ocrActionsRow) ocrActionsRow.style.display = showStep5 ? 'flex' : (showS3 ? 'none' : 'flex');
+      if (ocrActionsRow) ocrActionsRow.style.display = showStep5 ? 'flex' : 'none';
       btnApplyOcr.style.display = showStep5 ? 'inline-block' : 'none';
     }
 
-    // Step 6 (Jobs Held) requires Step 5 done
-    if (jobPanelEl) jobPanelEl.style.display = stepDone[5] ? 'block' : 'none';
+    // Jobs Held (now Step 2) stays visible after Step 1
 
     const allDone = stepDone[1] && stepDone[2] && stepDone[3] && stepDone[4] && stepDone[5] && stepDone[6];
     setFinalPagesVisible(allDone);
   }
 
   syncSequentialSteps();
+
+  const _btnEditS3Card = document.getElementById('btnEditStep3Card');
+  if (_btnEditS3Card) {
+    _btnEditS3Card.addEventListener('click', () => {
+      if (lastAppliedClaimedRows.length > 0 && ocrParsedRows.length === 0) {
+        ocrParsedRows = lastAppliedClaimedRows.map(x => Object.assign({}, x));
+        renderOcrReview();
+      }
+      stepDone[3] = false;
+      syncSequentialSteps();
+    });
+  }
+  const _btnEditS4Card = document.getElementById('btnEditStep4Card');
+  if (_btnEditS4Card) {
+    _btnEditS4Card.addEventListener('click', () => {
+      stepDone[4] = false;
+      const b4 = document.getElementById('btnDoneClaimsStep');
+      if (b4) b4.style.display = 'inline-block';
+      syncSequentialSteps();
+    });
+  }
+  const _btnEditS5Card = document.getElementById('btnEditStep5Card');
+  if (_btnEditS5Card) {
+    _btnEditS5Card.addEventListener('click', () => {
+      stepDone[5] = false;
+      syncSequentialSteps();
+    });
+  }
 
   // Step 1 Confirm -> collapse to Edit, reveal Step 2
   const _btnCPI = document.getElementById('btnConfirmPersonalInfo');
@@ -3115,6 +3200,9 @@
         saveState();
       }
       window.print();
+      setTimeout(() => {
+        alert('Once you have finished printing or saving as PDF, press "Clear Monthly Claim" at the top to remove all saved info except your Personal Information.');
+      }, 600);
     });
   }
 
