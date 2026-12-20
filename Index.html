@@ -47,6 +47,7 @@
   .btn-success { background: #059669; }
   .btn-danger { background: #dc2626; }
   .save-status { font-size: 8pt; color: #9ca3af; }
+  .toolbar-version { font-size: 8.5pt; color: #d1d5db; font-weight: bold; margin-left: auto; }
 
   /* Interactive Additional Amounts Panel (hidden on print) */
   .extra-panel {
@@ -240,6 +241,7 @@
 
   .bottom-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 8pt; }
   .bottom-table td { border: 1px solid #555; padding: 4px 6px; }
+
 
 
   /* OCR Screenshot Scanner Panel (hidden on print) */
@@ -698,9 +700,12 @@
     <button type="button" class="btn btn-danger" id="btnClearDaily">Clear Monthly Claim</button>
     <button type="button" class="btn" id="btnReset">Reset Defaults</button>
   </div>
-  <div class="toolbar-left">
-    <span class="save-status" id="saveStatus">Auto-save ready</span>
-    <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
+  <div class="toolbar-left" style="width:100%; justify-content:space-between; align-items:center;">
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <span class="save-status" id="saveStatus">Auto-save ready</span>
+      <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
+    </div>
+    <span class="toolbar-version" id="toolbarVersion">Version 0</span>
   </div>
 </div>
 
@@ -808,7 +813,7 @@
 <!-- Job Held / Position or Higher Schedule Panel (Hidden on Print) -->
 <div class="job-panel no-print" id="jobPanel">
   <div class="job-panel-header">
-    <span class="job-panel-title">Step 2: Jobs</span>
+    <span class="job-panel-title">Step 2: Turn/Job</span>
     <div style="display:flex; gap:6px; flex-wrap:wrap;" id="jobHeaderActions">
       <button type="button" class="btn" id="btnEditJobRanges" style="display:none;">Edit</button>
       <button type="button" class="btn btn-success" id="btnAddJobRange">+ Add Job</button>
@@ -817,7 +822,8 @@
   </div>
   <div id="jobSummaryBar" style="display:none; font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
   <div id="jobFormBody">
-    <div id="jobRangesList"></div>
+    <div id="jobRangesList" style="margin-top:4px;"></div>
+
     
   </div>
 </div>
@@ -846,10 +852,10 @@
       </select>
       <label for="ocrTargetYear" style="font-size:8.4pt;font-weight:bold;color:#1e293b;">Year:</label>
       <select id="ocrTargetYear" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:8.6pt;font-weight:bold;background:#fff;">
-        <option value="" selected>-- Select Year --</option>
+        <option value="">-- Select Year --</option>
         <option value="2024">2024</option>
         <option value="2025">2025</option>
-        <option value="2026">2026</option>
+        <option value="2026" selected>2026</option>
         <option value="2027">2027</option>
         <option value="2028">2028</option>
         <option value="2029">2029</option>
@@ -863,15 +869,12 @@
       <input type="file" id="ocrFileInput" accept="image/*" multiple>
     </div>
   </div>
-  <p class="ocr-hint">Choose the <b>Claim Month</b> first so rows from other months in the same screenshot are ignored. Review the detected rows below before clicking <b>Apply to Form</b>.</p>
   <div class="ocr-progress-wrap" id="ocrProgressWrap">
     <div class="ocr-progress-bar" id="ocrProgressBar"></div>
     <div class="ocr-progress-text" id="ocrProgressText">Preparing OCR...</div>
   </div>
   <div id="ocrSummaryBar" style="display:none; margin-top:8px; font-size:8.6pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
   <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="btn" id="btnEditClaimedDays" style="display:none;">Edit Claimed Days</button>
-    <button type="button" class="btn" id="btnEditBlankDays" style="display:none;">Edit Blank Days</button>
     
   </div>
 </div>
@@ -1543,7 +1546,8 @@
     let totalEarn = 0;
     let workDays = 0;
     let tpaDeductDays = 0;
-    for (let d = 1; d <= 31; d++) {
+    const startDayCalc = getStartDayForSelectedMonth();
+    for (let d = startDayCalc; d <= 31; d++) {
       const pos = document.querySelector('.daily-pos[data-day="' + d + '"]').value.trim();
       const hrs = parseNum(document.querySelector('.daily-hrs[data-day="' + d + '"]').value);
       const earn = parseNum(document.querySelector('.daily-earn[data-day="' + d + '"]').value);
@@ -1595,7 +1599,17 @@
     if (workDays > 0 || force) els.l2Days.value = workDays > 0 ? String(workDays) : '';
 
     const guarantee = parseNum(els.l1Pay.value);
-    const newTpa = guarantee - (tpaDeductDays * 500.92);
+    const mValTpa = ocrTargetMonth ? ocrTargetMonth.value : '';
+    const yValTpa = ocrTargetYear ? ocrTargetYear.value : '';
+    const isJuly2026 = (mValTpa === '07' && yValTpa === '2026');
+    const posTpa = (
+      (document.getElementById('piPosition') && document.getElementById('piPosition').value) ||
+      (document.getElementById('position') && document.getElementById('position').value) ||
+      ''
+    ).trim().toLowerCase();
+    const dailyDeductRate = (posTpa === 'conductor') ? 496.22 : 500.92;
+    const baseTpa = isJuly2026 ? ((guarantee / 31) * 19) : guarantee;
+    const newTpa = baseTpa - (tpaDeductDays * dailyDeductRate);
     const outside = parseNum(els.l6Outside.value);
     const diff = Math.max(0, newTpa - grossEarn - outside);
     if (grossEarn > 0 || outside > 0 || hasExtra || tpaDeductDays > 0 || force) {
@@ -1633,7 +1647,7 @@
       extraItems,
       jobRanges,
       ocrTargetMonth: ocrTargetMonth ? ocrTargetMonth.value : '',
-      ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '',
+      ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '2026',
       chkAvailAllMonth: document.getElementById('chkAvailAllMonth') ? document.getElementById('chkAvailAllMonth').checked : false,
       lastJobHeld: localStorage.getItem(STORAGE_KEY + '_last_job') || '',
       signatureDataUrl
@@ -1714,7 +1728,7 @@
     if (_btnEB) _btnEB.style.display = 'none';
     // Reset Claim Month/Year & Available all month to default
     if (ocrTargetMonth) ocrTargetMonth.value = '';
-    if (ocrTargetYear) ocrTargetYear.value = '';
+    if (ocrTargetYear) ocrTargetYear.value = '2026';
     const _availChk = document.getElementById('chkAvailAllMonth');
     if (_availChk) _availChk.checked = false;
     const _sumBar = document.getElementById('ocrSummaryBar');
@@ -2293,7 +2307,8 @@
         if (dn >= 1 && dn <= 31) occupiedDays.add(dn);
       }
     });
-    for (let d = 1; d <= maxDaysScan; d++) {
+    const startDayScan = getStartDayForSelectedMonth();
+    for (let d = startDayScan; d <= maxDaysScan; d++) {
       const p = document.querySelector('.daily-pos[data-day="' + d + '"]').value.trim();
       const h = document.querySelector('.daily-hrs[data-day="' + d + '"]').value.trim();
       const eVal = document.querySelector('.daily-earn[data-day="' + d + '"]').value.trim();
@@ -2301,7 +2316,7 @@
     }
 
     const blankDaysList = [];
-    for (let d = 1; d <= maxDaysScan; d++) {
+    for (let d = startDayScan; d <= maxDaysScan; d++) {
       if (!occupiedDays.has(d)) blankDaysList.push(d);
     }
 
@@ -2444,6 +2459,10 @@
     }
     stepDone[2] = true;
     syncSequentialSteps();
+    const _ocrCtrl = document.querySelector('.ocr-panel .ocr-controls');
+    const _ocrProg = document.getElementById('ocrProgressWrap');
+    if (_ocrCtrl) _ocrCtrl.style.display = 'none';
+    if (_ocrProg) _ocrProg.style.display = 'none';
     ocrFileInput.value = '';
   });
 
@@ -2604,11 +2623,13 @@
     jobRanges.forEach((r, idx) => {
       const row = document.createElement('div');
       row.className = 'job-row';
+      const isLast = (idx === jobRanges.length - 1);
+      const endDisplay = (isLast && (r.end === '' || r.end === undefined)) ? '' : (r.end || '');
       row.innerHTML =
         '<label>Days</label>' +
         '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="start" value="' + escapeHtml(r.start || '') + '" placeholder="1">' +
         '<label>to</label>' +
-        '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="end" value="' + escapeHtml(r.end || '') + '" placeholder="31">' +
+        '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="end" value="' + escapeHtml(endDisplay) + '" placeholder="' + getDaysInSelectedMonth() + '">' +
         '<label>Job:</label>' +
         '<input type="text" class="job-code-inp job-inp" data-idx="' + idx + '" data-field="job" value="' + escapeHtml(r.job || '') + '" placeholder="e.g. Xen6L">' +
         '<button type="button" class="btn btn-danger btn-remove-job" data-idx="' + idx + '">Remove</button>';
@@ -2670,6 +2691,13 @@
     if (btnEdit) btnEdit.style.display = 'inline-block';
   }
 
+  function getStartDayForSelectedMonth() {
+    const mVal = ocrTargetMonth ? ocrTargetMonth.value : '';
+    const yVal = ocrTargetYear ? ocrTargetYear.value : '';
+    if (mVal === '07' && yVal === '2026') return 13;
+    return 1;
+  }
+
   function getDaysInSelectedMonth() {
     const mVal = ocrTargetMonth ? ocrTargetMonth.value : 'ALL';
     const yVal = (ocrTargetYear && parseInt(ocrTargetYear.value, 10)) || (2000 + (parseInt(document.getElementById('claimYear').value, 10) || 26));
@@ -2679,19 +2707,33 @@
     return 31;
   }
 
+  function autoFillLastJobEndToMonthEnd() {
+    const maxDays = getDaysInSelectedMonth();
+    for (let i = jobRanges.length - 1; i >= 0; i--) {
+      const r = jobRanges[i];
+      if ((r.job || '').trim() !== '' || (r.start || '').trim() !== '') {
+        r.end = String(maxDays);
+        break;
+      }
+    }
+  }
+
   function applyJobRangesToPage2() {
     const maxDays = getDaysInSelectedMonth();
+    autoFillLastJobEndToMonthEnd();
+    renderJobRanges();
     // Clear days beyond the selected month
     for (let d = maxDays + 1; d <= 31; d++) {
       const el = document.querySelector('.daily-higher[data-day="' + d + '"]');
       if (el) el.value = '';
     }
-    jobRanges.forEach(r => {
+    jobRanges.forEach((r, idx) => {
       const s = parseInt(r.start, 10);
       const e = parseInt(r.end, 10);
-      if (isNaN(s) || isNaN(e)) return;
-      const from = Math.max(1, Math.min(s, e));
-      const to = Math.min(maxDays, Math.max(s, e));
+      if (isNaN(s)) return;
+      const endVal = isNaN(e) ? maxDays : e;
+      const from = Math.max(1, Math.min(s, endVal));
+      const to = Math.min(maxDays, Math.max(s, endVal));
       for (let d = from; d <= to; d++) {
         const el = document.querySelector('.daily-higher[data-day="' + d + '"]');
         if (el) el.value = r.job || '';
@@ -2722,6 +2764,7 @@
     renderJobRanges();
     saveState();
   });
+
   document.getElementById('btnApplyJobRanges').addEventListener('click', applyJobRangesToPage2);
 
   renderJobRanges();
@@ -2971,7 +3014,7 @@
       s3Card.style.display = showS3Card ? 'block' : 'none';
       if (showS3Card && s3SumText) {
         const cnt = (lastAppliedClaimedRows && lastAppliedClaimedRows.length) ? lastAppliedClaimedRows.length : ocrParsedRows.length;
-        s3SumText.textContent = cnt ? (cnt + ' worked row(s) confirmed.') : 'Worked days confirmed.';
+        s3SumText.textContent = cnt ? (cnt + ' Worked day(s) confirmed.') : 'Worked day(s) confirmed.';
       }
     }
 
@@ -2997,7 +3040,7 @@
           s5SumText.textContent = 'Available all month.';
         } else {
           const bCnt = document.querySelectorAll('#blankDaysGrid .blank-day-card').length;
-          s5SumText.textContent = bCnt ? (bCnt + ' blank day(s) confirmed.') : 'Blank days confirmed.';
+          s5SumText.textContent = bCnt ? (bCnt + ' Non-Worked days(s) confirmed.') : 'Non-Worked days(s) confirmed.';
         }
       }
     }
