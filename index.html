@@ -705,7 +705,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0 (reverted)</span>
   </div>
 </div>
 
@@ -2623,13 +2623,11 @@
     jobRanges.forEach((r, idx) => {
       const row = document.createElement('div');
       row.className = 'job-row';
-      const isLast = (idx === jobRanges.length - 1);
-      const endDisplay = (isLast && (r.end === '' || r.end === undefined)) ? '' : (r.end || '');
       row.innerHTML =
         '<label>Days</label>' +
         '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="start" value="' + escapeHtml(r.start || '') + '" placeholder="1">' +
         '<label>to</label>' +
-        '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="end" value="' + escapeHtml(endDisplay) + '" placeholder="' + getDaysInSelectedMonth() + '">' +
+        '<input type="text" inputmode="numeric" class="job-day-inp job-inp" data-idx="' + idx + '" data-field="end" value="' + escapeHtml(r.end || '') + '" placeholder="31">' +
         '<label>Job:</label>' +
         '<input type="text" class="job-code-inp job-inp" data-idx="' + idx + '" data-field="job" value="' + escapeHtml(r.job || '') + '" placeholder="e.g. Xen6L">' +
         '<button type="button" class="btn btn-danger btn-remove-job" data-idx="' + idx + '">Remove</button>';
@@ -2707,33 +2705,19 @@
     return 31;
   }
 
-  function autoFillLastJobEndToMonthEnd() {
-    const maxDays = getDaysInSelectedMonth();
-    for (let i = jobRanges.length - 1; i >= 0; i--) {
-      const r = jobRanges[i];
-      if ((r.job || '').trim() !== '' || (r.start || '').trim() !== '') {
-        r.end = String(maxDays);
-        break;
-      }
-    }
-  }
-
   function applyJobRangesToPage2() {
     const maxDays = getDaysInSelectedMonth();
-    autoFillLastJobEndToMonthEnd();
-    renderJobRanges();
     // Clear days beyond the selected month
     for (let d = maxDays + 1; d <= 31; d++) {
       const el = document.querySelector('.daily-higher[data-day="' + d + '"]');
       if (el) el.value = '';
     }
-    jobRanges.forEach((r, idx) => {
+    jobRanges.forEach(r => {
       const s = parseInt(r.start, 10);
       const e = parseInt(r.end, 10);
-      if (isNaN(s)) return;
-      const endVal = isNaN(e) ? maxDays : e;
-      const from = Math.max(1, Math.min(s, endVal));
-      const to = Math.min(maxDays, Math.max(s, endVal));
+      if (isNaN(s) || isNaN(e)) return;
+      const from = Math.max(1, Math.min(s, e));
+      const to = Math.min(maxDays, Math.max(s, e));
       for (let d = from; d <= to; d++) {
         const el = document.querySelector('.daily-higher[data-day="' + d + '"]');
         if (el) el.value = r.job || '';
