@@ -706,7 +706,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.4</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.5</span>
   </div>
 </div>
 
@@ -2076,7 +2076,7 @@
       const isConductor = selectedPos === 'conductor';
       const rate100 = isConductor ? 501.22 : 505.92;
       const rate104 = isConductor ? 521.91 : 530.00;
-      const engOtPerMin = 1.0436;
+      const otPerMin = isConductor ? 1.0338 : 1.0436;
 
       const col8Match = rest.match(/\b(\d{4})\s+[M\$H]\b/i);
       if (col8Match) {
@@ -2324,19 +2324,24 @@
           r.hours = mVal > 0 ? ((12 + hVal) + '.' + mStr) : String(12 + hVal);
         }
 
-        if (posNow !== 'conductor' && amtNow > 0 && totalOtMins > 0) {
-          const otCalc = totalOtMins * 1.0436;
+        if (amtNow > 0 && totalOtMins > 0) {
+          const otRate = (posNow === 'conductor') ? 1.0338 : 1.0436;
+          const b100 = (posNow === 'conductor') ? 501.22 : 505.92;
+          const b104 = (posNow === 'conductor') ? 521.91 : 530.00;
+          const otCalc = totalOtMins * otRate;
           const impliedBase = amtNow - otCalc;
-          const diff100 = Math.abs(impliedBase - 505.92);
-          const diff104 = Math.abs(impliedBase - 530.00);
-          r.basePay = diff100 < diff104 ? 505.92 : 530.00;
+          const diff100 = Math.abs(impliedBase - b100);
+          const diff104 = Math.abs(impliedBase - b104);
+          r.basePay = diff100 < diff104 ? b100 : b104;
           r.col8 = diff100 < diff104 ? '100' : '104';
           r.otPay = otCalc.toFixed(2);
         } else {
           if (!r.basePay) {
-            const d100 = Math.abs(amtNow - 505.92);
-            const d104 = Math.abs(amtNow - 530.00);
-            r.basePay = d100 < d104 ? 505.92 : 530.00;
+            const b100 = (posNow === 'conductor') ? 501.22 : 505.92;
+            const b104 = (posNow === 'conductor') ? 521.91 : 530.00;
+            const d100 = Math.abs(amtNow - b100);
+            const d104 = Math.abs(amtNow - b104);
+            r.basePay = d100 < d104 ? b100 : b104;
             r.col8 = d100 < d104 ? '100' : '104';
           }
           r.otPay = (amtNow - r.basePay > 0) ? (amtNow - r.basePay).toFixed(2) : '0.00';
@@ -3212,12 +3217,15 @@
           const mStr = String(res.m).padStart(2, '0');
           row.otHours = res.m > 0 ? (res.h + '.' + mStr) : String(res.h);
           row.hours = res.m > 0 ? ((12 + res.h) + '.' + mStr) : String(12 + res.h);
-          if (posNow !== 'conductor') {
-            const otCalc = ((res.h * 60) + res.m) * 1.0436;
+          {
+            const otRate = (posNow === 'conductor') ? 1.0338 : 1.0436;
+            const b100 = (posNow === 'conductor') ? 501.22 : 505.92;
+            const b104 = (posNow === 'conductor') ? 521.91 : 530.00;
+            const otCalc = ((res.h * 60) + res.m) * otRate;
             const impliedBase = amtNow - otCalc;
-            const diff100 = Math.abs(impliedBase - 505.92);
-            const diff104 = Math.abs(impliedBase - 530.00);
-            row.basePay = diff100 < diff104 ? 505.92 : 530.00;
+            const diff100 = Math.abs(impliedBase - b100);
+            const diff104 = Math.abs(impliedBase - b104);
+            row.basePay = diff100 < diff104 ? b100 : b104;
             row.col8 = diff100 < diff104 ? '100' : '104';
             row.otPay = otCalc.toFixed(2);
           }
@@ -3261,8 +3269,9 @@
         const baseNow = row.basePay || (posNow === 'conductor' ? 521.91 : 530.00);
         const otPayNow = parseNum(row.otPay);
         const otMinsNow = toMinutes(row.otHours);
-        if (posNow !== 'conductor' && otMinsNow > 0) {
-          const expectedOt = otMinsNow * 1.0436;
+        if (otMinsNow > 0) {
+          const otRateCheck = (posNow === 'conductor') ? 1.0338 : 1.0436;
+          const expectedOt = otMinsNow * otRateCheck;
           if (Math.abs(expectedOt - otPayNow) > 0.25 && Math.abs((baseNow + expectedOt) - amtNow) > 0.25) {
             otMismatchRow = row;
             break;
@@ -3278,12 +3287,15 @@
         const mStr = String(res.m).padStart(2, '0');
         otMismatchRow.otHours = res.m > 0 ? (res.h + '.' + mStr) : String(res.h);
         otMismatchRow.hours = res.m > 0 ? ((12 + res.h) + '.' + mStr) : String(12 + res.h);
-        if (posNow !== 'conductor') {
-          const otCalc = ((res.h * 60) + res.m) * 1.0436;
+        {
+          const otRate = (posNow === 'conductor') ? 1.0338 : 1.0436;
+          const b100 = (posNow === 'conductor') ? 501.22 : 505.92;
+          const b104 = (posNow === 'conductor') ? 521.91 : 530.00;
+          const otCalc = ((res.h * 60) + res.m) * otRate;
           const impliedBase = parseNum(otMismatchRow.earn) - otCalc;
-          const diff100 = Math.abs(impliedBase - 505.92);
-          const diff104 = Math.abs(impliedBase - 530.00);
-          otMismatchRow.basePay = diff100 < diff104 ? 505.92 : 530.00;
+          const diff100 = Math.abs(impliedBase - b100);
+          const diff104 = Math.abs(impliedBase - b104);
+          otMismatchRow.basePay = diff100 < diff104 ? b100 : b104;
           otMismatchRow.col8 = diff100 < diff104 ? '100' : '104';
           otMismatchRow.otPay = otCalc.toFixed(2);
         }
