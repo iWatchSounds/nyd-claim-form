@@ -242,6 +242,8 @@
   .bottom-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 8pt; }
   .bottom-table td { border: 1px solid #555; padding: 4px 6px; }
 
+
+
   /* OCR Screenshot Scanner Panel (hidden on print) */
   .ocr-panel {
     max-width: 8.5in;
@@ -352,6 +354,7 @@
     .ocr-review { overflow-x: auto; }
   }
 
+
   /* Job Schedule Range Panel (hidden on print) */
   .job-panel {
     max-width: 8.5in;
@@ -396,6 +399,7 @@
     .job-panel { margin: 10px 8px 0 8px; }
   }
 
+
   .ocr-ot-badge {
     display: inline-block;
     background: #fef3c7;
@@ -408,6 +412,8 @@
     margin-left: 4px;
   }
   .ocr-row-ot { background: #fffbeb; }
+  .ocr-hours-missing { border: 2px solid #dc2626 !important; background: #fef2f2 !important; }
+
 
   .blank-days-panel {
     display: none;
@@ -448,6 +454,7 @@
     font-size: 8.2pt;
     background: #fff;
   }
+
 
   /* Custom Overtime Modal (replaces native browser prompt) */
   .ot-modal-backdrop {
@@ -514,6 +521,7 @@
     justify-content: flex-end;
     gap: 10px;
   }
+
 
   /* Personal Information Panel (hidden on print) */
   .pi-panel {
@@ -679,10 +687,13 @@
   @media print {
     .mobile-banner { display: none !important; }
   }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
+
+
 
 <div class="toolbar no-print">
   <div class="toolbar-left">
@@ -695,9 +706,17 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.2</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.4</span>
   </div>
 </div>
+
+
+
+
+
+
+
+
 
 <!-- Personal Information Panel (Hidden on Print) -->
 <div class="pi-panel no-print" id="piPanel">
@@ -805,6 +824,8 @@
   <div id="jobSummaryBar" style="display:none; font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
   <div id="jobFormBody">
     <div id="jobRangesList" style="margin-top:4px;"></div>
+
+    
   </div>
 </div>
 
@@ -854,7 +875,9 @@
     <div class="ocr-progress-text" id="ocrProgressText">Preparing OCR...</div>
   </div>
   <div id="ocrSummaryBar" style="display:none; margin-top:8px; font-size:8.6pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
-  <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;"></div>
+  <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+    
+  </div>
 </div>
 
 <div class="job-panel no-print" id="step3SummaryCard" style="display:none;">
@@ -866,8 +889,8 @@
 </div>
 
 <div class="extra-panel no-print" id="step3Panel" style="display:none; margin:14px 0 0 0;">
-  <div class="extra-panel-header"><span class="extra-panel-title">Step 4: Worked Days</span></div>
-  <div class="ocr-review" id="ocrReview" style="border-top:none; padding-top:0; margin-top:0;">
+    <div class="extra-panel-header"><span class="extra-panel-title">Step 4: Worked Days</span></div>
+    <div class="ocr-review" id="ocrReview" style="border-top:none; padding-top:0; margin-top:0;">
     <table class="ocr-review-table">
       <thead>
         <tr>
@@ -885,7 +908,7 @@
     <div class="ocr-raw-box" id="ocrRawBox"></div>
   </div>
   <div id="step3Footer" style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;"></div>
-</div>
+  </div>
 
 <!-- Interactive Additional Amounts Panel (Hidden on Print) -->
 <div class="job-panel no-print" id="step4SummaryCard" style="display:none;">
@@ -926,10 +949,11 @@
 </div>
 
 <div class="extra-panel no-print" id="step5Panel" style="display:none; margin:14px 0 0 0;">
-  <div class="extra-panel-header"><span class="extra-panel-title">Step 6: Non-Worked Days</span></div>
-  <div class="blank-days-panel" id="blankDaysPanel" style="border-top:none; padding-top:0; margin-top:0;">
+    <div class="extra-panel-header"><span class="extra-panel-title">Step 6: Non-Worked Days</span></div>
+    <div class="blank-days-panel" id="blankDaysPanel" style="border-top:none; padding-top:0; margin-top:0;">
     <div class="blank-days-title">Blank Days (Select a status for each blank day):</div>
     <div class="blank-days-grid" id="blankDaysGrid"></div>
+  </div>
   </div>
   <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-primary" id="btnApplyOcr" style="display:none;">Confirmed</button>
@@ -979,10 +1003,10 @@
     <table class="field-row" style="margin-bottom: 1px;">
       <tr>
         <td class="field-label" style="width: 96px;">Home Address</td>
-        <td style="width: 38%;"><input type="text" id="addrStreet" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;" value="" placeholder="Street Address"></td>
-        <td style="width: 24%;"><input type="text" id="addrCity" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;" value="" placeholder="City"></td>
-        <td style="width: 18%;"><input type="text" id="addrState" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;" value="" placeholder="ST"></td>
-        <td style="width: 20%;"><input type="text" id="addrZip" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;" value="" placeholder="ZIP"></td>
+        <td style="width: 38%;"><input type="text" id="addrStreet" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;" value="" placeholder="Street Address"></td>
+        <td style="width: 24%;"><input type="text" id="addrCity" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;" value="" placeholder="City"></td>
+        <td style="width: 18%;"><input type="text" id="addrState" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;" value="" placeholder="ST"></td>
+        <td style="width: 20%;"><input type="text" id="addrZip" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;" value="" placeholder="ZIP"></td>
       </tr>
     </table>
     <table class="field-row" style="margin-bottom: 8px;">
@@ -1003,7 +1027,7 @@
             <tr>
               <td class="field-label" style="width: 82px;">Home Phone</td>
               <td style="width: 8px;">(</td>
-              <td style="width: 44px;"><input type="text" id="homeArea" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;"></td>
+              <td style="width: 44px;"><input type="text" id="homeArea" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;"></td>
               <td style="width: 10px;">)</td>
               <td><input type="text" id="homeNum" class="field-input" readonly tabindex="-1" style="pointer-events:none;"></td>
             </tr>
@@ -1015,7 +1039,7 @@
             <tr>
               <td class="field-label" style="width: 82px;">Work Phone</td>
               <td style="width: 8px;">(</td>
-              <td style="width: 44px;"><input type="text" id="workArea" class="field-input" readonly tabindex="-1" style="pointer-events:none; text-align: center;" value=""></td>
+              <td style="width: 44px;"><input type="text" id="workArea" class="field-input" readonly tabindex="-1" style="pointer-events:none;" style="text-align: center;" value=""></td>
               <td style="width: 10px;">)</td>
               <td><input type="text" id="workNum" class="field-input" readonly tabindex="-1" style="pointer-events:none;" value=""></td>
             </tr>
@@ -1248,6 +1272,7 @@
   </div>
 </div>
 
+
 <div class="ot-modal-backdrop no-print" id="otModalBackdrop">
   <div class="ot-modal">
     <div class="ot-modal-title" id="otModalTitle">Overtime detected on Day 1</div>
@@ -1268,6 +1293,7 @@
     </div>
   </div>
 </div>
+
 
 <div class="ot-modal-backdrop no-print" id="extraAddModalBackdrop">
   <div class="ot-modal">
@@ -1536,15 +1562,19 @@
       if (hrs > 0 || earn > 0 || isCountedStatus || (pos !== '' && !isDeductStatus)) {
         workDays++;
       }
+      // Off-screen $500.92 TPA deduction: triggers when no money is made (earn <= 0 && hrs <= 0)
+      // and it is a deductible/N/A status (or non-working custom Other without pay)
       if (earn <= 0 && hrs <= 0 && pos !== '' && !isNoDeduct) {
         tpaDeductDays++;
       }
     }
+    // Page 2 TOTAL does NOT include DG / HA (extraItems)
     const p2TotalMins = totalMins;
     const p2TotalEarn = totalEarn;
     els.totalHoursCell.textContent = p2TotalMins > 0 ? formatHrMin(p2TotalMins) : '';
     els.totalEarnCell.textContent = p2TotalEarn > 0 ? '$' + formatMoney(p2TotalEarn) : '';
 
+    // Extra items (DG, HA, Deadhead & Held Away Claims) are added to Box 3 & Box 5
     let hasExtra = false;
     let extraEarn = 0;
     let extraMins = 0;
@@ -1657,10 +1687,13 @@
       syncClaimDateFields();
       if (typeof s.chkAvailAllMonth === 'boolean' && document.getElementById('chkAvailAllMonth')) document.getElementById('chkAvailAllMonth').checked = s.chkAvailAllMonth;
       renderJobRanges();
+
       renderExtraItems();
       recalculate(false);
     } catch (e) {}
   }
+
+
 
   // Buttons & Listeners
   const _btnAddExtra = document.getElementById('btnAddExtra'); if (_btnAddExtra) _btnAddExtra.addEventListener('click', addExtraRow);
@@ -1668,6 +1701,7 @@
   const _btnRecalc = document.getElementById('btnRecalc'); if (_btnRecalc) _btnRecalc.addEventListener('click', () => { recalculate(true); saveState(); });
   document.getElementById('btnClearDaily').addEventListener('click', () => {
     if (!confirm('Was printing or saved as PDF successful?')) return;
+    // Clear daily rows (including Position or Higher)
     for (let d = 1; d <= 31; d++) {
       document.querySelector('.daily-pos[data-day="' + d + '"]').value = '';
       document.querySelector('.daily-hrs[data-day="' + d + '"]').value = '';
@@ -1675,6 +1709,7 @@
       document.querySelector('.daily-reason[data-day="' + d + '"]').value = '';
       document.querySelector('.daily-higher[data-day="' + d + '"]').value = '';
     }
+    // Clear OCR screenshots / parsed rows / raw output
     ocrParsedRows = [];
     ocrSeenSignatures.clear();
     lastAppliedClaimedRows = [];
@@ -1683,6 +1718,7 @@
     if (btnToggleRawOcr) btnToggleRawOcr.style.display = 'none';
     if (ocrProgressWrap) ocrProgressWrap.style.display = 'none';
     renderOcrReview();
+    // Clear blank days panel
     const _bp = document.getElementById('blankDaysPanel');
     const _bg = document.getElementById('blankDaysGrid');
     if (_bp) _bp.style.display = 'none';
@@ -1691,12 +1727,14 @@
     const _btnEB = document.getElementById('btnEditBlankDays');
     if (_btnEC) _btnEC.style.display = 'none';
     if (_btnEB) _btnEB.style.display = 'none';
+    // Reset Claim Month/Year & Available all month to default
     if (ocrTargetMonth) ocrTargetMonth.value = '';
     if (ocrTargetYear) ocrTargetYear.value = '2026';
     const _availChk = document.getElementById('chkAvailAllMonth');
     if (_availChk) _availChk.checked = false;
     const _sumBar = document.getElementById('ocrSummaryBar');
     if (_sumBar) { _sumBar.innerHTML = ''; _sumBar.style.display = 'none'; }
+    // Clear Jobs Held
     jobRanges = [{ start: '', end: '', job: '' }];
     renderJobRanges();
     const _jb = document.getElementById('jobFormBody');
@@ -1709,6 +1747,7 @@
     if (_je) _je.style.display = 'none';
     if (_ja) _ja.style.display = 'inline-block';
     if (_jap) _jap.style.display = 'inline-block';
+    // Reset workflow steps 2-6 back to Step 2
     stepDone[2] = false;
     stepDone[3] = false;
     stepDone[4] = false;
@@ -1716,6 +1755,29 @@
     stepDone[6] = false;
     window.__ocrScanning = false;
     syncSequentialSteps();
+
+  (function wireStepResetHooks() {
+    const map = [
+      ['btnEditPersonalInfo', 1],
+      ['btnEditJobRanges', 2],
+      ['btnEditStep3Card', 3],
+      ['btnEditStep4Card', 4],
+      ['btnEditStep5Card', 5],
+      ['btnEditExtraToggle', 4]
+    ];
+    map.forEach(([id, st]) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => resetStepsAfter(st));
+    });
+    const ocrInp = document.getElementById('ocrFileInput');
+    if (ocrInp) {
+      ocrInp.addEventListener('change', () => {
+        resetStepsAfter(2);
+      });
+    }
+  })();
+
+    // Clear Deadhead and Held away Claims
     extraItems = [];
     renderExtraItems();
     const _ew = document.getElementById('extraEditorWrap');
@@ -1724,6 +1786,7 @@
     if (_ew) _ew.style.display = 'none';
     if (_es) _es.style.display = 'block';
     if (_ee) _ee.textContent = 'Edit';
+    // Clear Page 1 calculated boxes
     ['l2Days', 'l3Hours', 'l3Pay', 'l4Hours', 'l4Pay', 'l5Hours', 'l5Pay', 'l6Outside', 'l7Diff'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
@@ -1741,6 +1804,7 @@
     inp.addEventListener('input', () => { recalculate(false); saveState(); });
     inp.addEventListener('change', () => { recalculate(false); saveState(); });
   });
+
 
   // --- Time Slip Screenshot OCR Scanner ---
   const ocrFileInput = document.getElementById('ocrFileInput');
@@ -1784,10 +1848,11 @@
       const otDisplay = row.isOT
         ? '<span style="font-size:7.6pt;font-weight:bold;color:#92400e;">' + (otHrs ? otHrs + 'h' : '0h') + ' / $' + (otPay || '0.00') + '</span>'
         : '<span style="color:#94a3b8;font-size:7.6pt;">—</span>';
+      const posLabel = escapeHtml(row.pos || '') + (row.isOT ? ' <span class="ocr-ot-badge">OT</span>' : '');
       tr.innerHTML =
         '<td><input type="text" inputmode="numeric" class="ocr-inp" data-idx="' + idx + '" data-field="day" value="' + escapeHtml(row.day || '') + '" placeholder="1-31"></td>' +
         '<td><input type="text" class="ocr-inp" data-idx="' + idx + '" data-field="pos" value="' + escapeHtml(row.pos || '') + '" placeholder="e.g. 593-407">' + (row.isOT ? '<div style="margin-top:2px;"><span class="ocr-ot-badge">OVERTIME — Enter hours over 12</span></div>' : '') + '</td>' +
-        '<td><input type="text" inputmode="decimal" class="ocr-inp" data-idx="' + idx + '" data-field="hours" value="' + escapeHtml(row.hours || '') + '" placeholder="12"></td>' +
+        '<td><input type="text" inputmode="decimal" class="ocr-inp' + ((!String(row.hours || '').trim() && parseNum(row.earn) > 0) ? ' ocr-hours-missing' : '') + '" data-idx="' + idx + '" data-field="hours" value="' + escapeHtml(row.hours || '') + '" placeholder="Required"></td>' +
         '<td><input type="text" inputmode="decimal" class="ocr-inp" data-idx="' + idx + '" data-field="earn" value="' + escapeHtml(row.earn || '') + '" placeholder="0.00"></td>' +
         '<td id="ocrOtCell_' + idx + '">' + otDisplay + '</td>' +
         '<td><button type="button" class="btn btn-danger ocr-rm" data-idx="' + idx + '" style="padding:3px 7px;font-size:7.5pt;">X</button></td>';
@@ -1798,6 +1863,10 @@
         const i = parseInt(inp.dataset.idx, 10);
         const field = inp.dataset.field;
         ocrParsedRows[i][field] = inp.value;
+        if (field === 'hours') {
+          if (inp.value.trim()) inp.classList.remove('ocr-hours-missing');
+          else if (parseNum(ocrParsedRows[i].earn) > 0) inp.classList.add('ocr-hours-missing');
+        }
         if (field === 'hours' || field === 'earn' || field === 'col8') {
           const r = ocrParsedRows[i];
           const hrsVal = parseNum(r.hours);
@@ -1857,6 +1926,7 @@
     const targetMonth = ocrTargetMonth ? ocrTargetMonth.value : 'ALL';
 
     for (const line of lines) {
+      // Match rows starting with YYMMDD (6 digits, e.g., 261101)
       const rowMatch = line.match(/\b(\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\s+(\d{4})\s+(.*)/);
       if (!rowMatch) continue;
 
@@ -1866,13 +1936,16 @@
       const day = String(parseInt(rowMatch[3], 10));
       const rest = rowMatch[5].trim();
 
+      // Skip disapproved rows
       if (/DISAPVRD|DISAPPR/i.test(rest)) continue;
 
+      // Extract Column 10 Amount: trailing 6 digits with optional leading minus/dash (e.g., 050092, -067191, - 050592)
       const amtMatch = rest.match(/([\-–—]?\s*\d{6})\s*$/);
       if (!amtMatch) continue;
       const rawAmt = amtMatch[1].replace(/[–—]/g, '-').replace(/\s+/g, '');
       const amtVal = parseInt(rawAmt, 10) / 100;
 
+      // Check Column 3 (MSC) for ignored codes (HA, CI, M1), PL, SH (Holiday Pay), DH (Deadhead), or DG
       const mscMatch = rest.match(/^(PL|SH|DH|DG|SG|HA|CI|M1|M2|[A-Z0-9]{1,3})\s+/i);
       const msc = mscMatch ? mscMatch[1].toUpperCase() : '';
 
@@ -1886,26 +1959,96 @@
       if (msc === 'CI' || msc === 'M1' || (msc === 'HA' && !_isConductor)) continue;
 
       if (msc === 'HA' && _isConductor) {
-        parsedRows.push({ type: 'HA', day, time: rowMatch[4], col8: '', pos: 'HA (Additional Amount)', hours: '', earn: amtVal.toFixed(2), basePay: 0, isOT: false, otHours: '', otPay: '', reason: 'Added to Total / Box 5' });
-        continue;
-      }
-      if (msc === 'DH') {
-        parsedRows.push({ type: 'DAILY', day, time: rowMatch[4], col8: '', pos: 'Deadhead', hours: amtVal < 0 ? '-12' : '12', earn: amtVal.toFixed(2), basePay: 0, isOT: false, otHours: '', otPay: '', reason: '' });
-        continue;
-      }
-      if (msc === 'SH') {
-        parsedRows.push({ type: 'DAILY', day, time: rowMatch[4], col8: '', pos: 'Holiday Pay', hours: amtVal < 0 ? '-12' : '12', earn: amtVal.toFixed(2), basePay: 0, isOT: false, otHours: '', otPay: '', reason: '' });
-        continue;
-      }
-      if (msc === 'DG' || msc === 'SG') {
-        parsedRows.push({ type: msc, day, time: rowMatch[4], col8: '', pos: msc + ' (Additional Amount)', hours: '', earn: amtVal.toFixed(2), basePay: 0, isOT: false, otHours: '', otPay: '', reason: 'Added to Total / Box 5' });
-        continue;
-      }
-      if (msc === 'PL') {
-        parsedRows.push({ type: 'DAILY', day, time: rowMatch[4], col8: '', pos: 'Personal Day', hours: amtVal < 0 ? '-12' : '12', earn: amtVal.toFixed(2), basePay: 0, isOT: false, otHours: '', otPay: '', reason: '' });
+        parsedRows.push({
+          type: 'HA',
+          day: day,
+          time: rowMatch[4],
+          col8: '',
+          pos: 'HA (Additional Amount)',
+          hours: '',
+          earn: amtVal.toFixed(2),
+          basePay: 0,
+          isOT: false,
+          otHours: '',
+          otPay: '',
+          reason: 'Added to Total / Box 5'
+        });
         continue;
       }
 
+      if (msc === 'DH') {
+        parsedRows.push({
+          type: 'DAILY',
+          day: day,
+          time: rowMatch[4],
+          col8: '',
+          pos: 'Deadhead',
+          hours: amtVal < 0 ? '-12' : '12',
+          earn: amtVal.toFixed(2),
+          basePay: 0,
+          isOT: false,
+          otHours: '',
+          otPay: '',
+          reason: ''
+        });
+        continue;
+      }
+
+      if (msc === 'SH') {
+        parsedRows.push({
+          type: 'DAILY',
+          day: day,
+          time: rowMatch[4],
+          col8: '',
+          pos: 'Holiday Pay',
+          hours: amtVal < 0 ? '-12' : '12',
+          earn: amtVal.toFixed(2),
+          basePay: 0,
+          isOT: false,
+          otHours: '',
+          otPay: '',
+          reason: ''
+        });
+        continue;
+      }
+
+      if (msc === 'DG' || msc === 'SG') {
+        parsedRows.push({
+          type: msc,
+          day: day,
+          time: rowMatch[4],
+          col8: '',
+          pos: msc + ' (Additional Amount)',
+          hours: '',
+          earn: amtVal.toFixed(2),
+          basePay: 0,
+          isOT: false,
+          otHours: '',
+          otPay: '',
+          reason: 'Added to Total / Box 5'
+        });
+        continue;
+      }
+
+      if (msc === 'PL') {
+        parsedRows.push({
+          type: 'DAILY',
+          day: day,
+          time: rowMatch[4],
+          col8: '',
+          pos: 'Personal Day',
+          hours: amtVal < 0 ? '-12' : '12',
+          earn: amtVal.toFixed(2),
+          basePay: 0,
+          isOT: false,
+          otHours: '',
+          otPay: '',
+          reason: ''
+        });
+        continue;
+      }
+
+      // Extract Column 5 (TRN/ASGN) for standard working/claim rows (keeps "XTR LOC#" together)
       let pos = '';
       const txLocMatch = rest.match(/\bTX[A-Z]{2}\s+(XTR\s+LOC\S*)/i);
       const txMatch = rest.match(/\bTX[A-Z]{2}\s+([A-Za-z0-9\-]+)/i);
@@ -1916,6 +2059,8 @@
       }
 
       const isDeadheadPos = /^DH/i.test(pos);
+
+      // Extract Column 8 (AMT/TYP number, e.g., 0100 M, 0104 M, 0105 M, 0132 M)
       let col8 = '';
       let hours = '';
       let basePay = 0;
@@ -1945,21 +2090,41 @@
           hours = amtVal < 0 ? '-12' : '12';
           basePay = rate104;
         } else if (amtVal > 0 && (c8Int > 104 || (c8Int === 100 && amtVal > rate100) || (c8Int === 104 && amtVal > rate104))) {
+          // Over the 100/rate100 or 104/rate104 threshold -> Overtime!
           isOT = true;
           basePay = c8Int >= 104 ? rate104 : rate100;
           otPay = (amtVal - basePay).toFixed(2);
-          hours = '12';
+          hours = '12'; // default starting point; user is prompted below for actual hours worked
         } else if (amtVal < 0) {
+          // Negative reversal row: estimate/set base so it offsets cleanly if needed
           if (c8Int === 100) basePay = rate100;
           if (c8Int === 104) basePay = rate104;
         }
       }
 
-      if (isDeadheadPos && !hours) hours = amtVal < 0 ? '-12' : '12';
-      if (isDeadheadPos) pos = 'Deadhead';
+      if (isDeadheadPos && !hours) {
+        hours = amtVal < 0 ? '-12' : '12';
+      }
+      if (isDeadheadPos) {
+        pos = 'Deadhead';
+      }
 
-      parsedRows.push({ type: 'DAILY', day, time: rowMatch[4], col8, pos, hours, earn: amtVal.toFixed(2), basePay, isOT, otHours, otPay, reason: '' });
+      parsedRows.push({
+        type: 'DAILY',
+        day: day,
+        time: rowMatch[4],
+        col8: col8,
+        pos: pos,
+        hours: hours,
+        earn: amtVal.toFixed(2),
+        basePay: basePay,
+        isOT: isOT,
+        otHours: otHours,
+        otPay: otPay,
+        reason: ''
+      });
     }
+
     return parsedRows;
   }
 
@@ -1971,6 +2136,8 @@
       return;
     }
 
+    // Clear previous claimed days, blank days, extra items (Deadhead / Held Away / DG), and Page 1 calculated boxes
+    // while keeping Personal Information and Jobs Held untouched.
     ocrParsedRows = [];
     ocrSeenSignatures.clear();
     lastAppliedClaimedRows = [];
@@ -2029,7 +2196,13 @@
             const chosen = (supvVal && supvVal.trim() !== '') ? supvVal : empVal;
             const hh = parseInt(chosen.slice(0, 2), 10) || 0;
             const mm = parseInt(chosen.slice(2, 4), 10) || 0;
-            supvApprovals.push({ pos: trnM[1].toUpperCase(), day: String(parseInt(dateM[3], 10)), h: hh, m: mm, source: supvVal ? 'SUPV' : 'EMP' });
+            supvApprovals.push({
+              pos: trnM[1].toUpperCase(),
+              day: String(parseInt(dateM[3], 10)),
+              h: hh,
+              m: mm,
+              source: supvVal ? 'SUPV' : 'EMP'
+            });
           }
         } else {
           const rows = parseTimeSlipText(txt);
@@ -2047,6 +2220,7 @@
       }
     }
 
+    // Cancel out matching positive & negative DAILY rows on the same day (same day + job + opposite amount)
     const toRemove = new Set();
     for (let i = 0; i < ocrParsedRows.length; i++) {
       if (toRemove.has(i)) continue;
@@ -2054,6 +2228,7 @@
       if (a.type !== 'DAILY') continue;
       const amtA = parseNum(a.earn);
       if (amtA === 0) continue;
+
       for (let j = i + 1; j < ocrParsedRows.length; j++) {
         if (toRemove.has(j)) continue;
         const b = ocrParsedRows[j];
@@ -2068,13 +2243,21 @@
         }
       }
     }
-    if (toRemove.size > 0) ocrParsedRows = ocrParsedRows.filter((_, idx) => !toRemove.has(idx));
-
+    if (toRemove.size > 0) {
+      ocrParsedRows = ocrParsedRows.filter((_, idx) => !toRemove.has(idx));
+    }
+    // Move DG, SG, HA straight into Step 4 Claims so they never appear in Step 3 Review Worked Days
     const autoClaims = ocrParsedRows.filter(r => r.type === 'DG' || r.type === 'SG' || r.type === 'HA');
     if (autoClaims.length > 0) {
       autoClaims.forEach(row => {
         const amt = parseNum(row.earn);
-        extraItems.push({ type: row.type, day: row.day || '', desc: row.type + (row.day ? ' (Day ' + row.day + ')' : ''), hours: '', amount: amt.toFixed(2) });
+        extraItems.push({
+          type: row.type,
+          day: row.day || '',
+          desc: row.type + (row.day ? ' (Day ' + row.day + ')' : ''),
+          hours: '',
+          amount: amt.toFixed(2)
+        });
       });
       ocrParsedRows = ocrParsedRows.filter(r => r.type !== 'DG' && r.type !== 'SG' && r.type !== 'HA');
       renderExtraItems();
@@ -2082,6 +2265,7 @@
       saveState();
     }
 
+    // Custom Overtime Modal helper (Hr & Min inputs, replaces native "This page says" prompt)
     function askOvertimeModal(day, pos) {
       return new Promise(resolve => {
         const backdrop = document.getElementById('otModalBackdrop');
@@ -2090,11 +2274,13 @@
         const minEl = document.getElementById('otModalMin');
         const btnOk = document.getElementById('otModalOk');
         const btnCancel = document.getElementById('otModalCancel');
+
         titleEl.textContent = 'Overtime detected on Day ' + day + (pos ? ' (' + pos + ')' : '');
         hrEl.value = '';
         minEl.value = '';
         backdrop.classList.add('open');
         setTimeout(() => hrEl.focus(), 50);
+
         const cleanup = () => {
           backdrop.classList.remove('open');
           btnOk.removeEventListener('click', onOk);
@@ -2106,15 +2292,21 @@
           cleanup();
           resolve({ h, m });
         };
-        const onCancel = () => { cleanup(); resolve(null); };
+        const onCancel = () => {
+          cleanup();
+          resolve(null);
+        };
         btnOk.addEventListener('click', onOk);
         btnCancel.addEventListener('click', onCancel);
       });
     }
 
+    // Prompt user for overtime Hr & Min (over 12) on any Overtime rows
     for (const r of ocrParsedRows) {
       if (r.isOT && parseNum(r.earn) > 0) {
-        const matchSupv = supvApprovals.find(sa => sa.day === r.day && (!r.pos || sa.pos === r.pos.toUpperCase()));
+        const matchSupv = supvApprovals.find(sa =>
+          sa.day === r.day && (!r.pos || sa.pos === r.pos.toUpperCase())
+        );
         const res = matchSupv ? { h: matchSupv.h, m: matchSupv.m } : await askOvertimeModal(r.day, r.pos);
         const posNow = (
           (document.getElementById('piPosition') && document.getElementById('piPosition').value) ||
@@ -2152,9 +2344,12 @@
       }
     }
 
+    // Prompt blank days dropdown RIGHT AFTER asking for overtime
     const targetMScan = ocrTargetMonth ? ocrTargetMonth.value : 'ALL';
     const yearFullScan = 2000 + (parseInt(document.getElementById('claimYear').value, 10) || 26);
-    const maxDaysScan = (targetMScan !== 'ALL') ? new Date(yearFullScan, parseInt(targetMScan, 10), 0).getDate() : 31;
+    const maxDaysScan = (targetMScan !== 'ALL')
+      ? new Date(yearFullScan, parseInt(targetMScan, 10), 0).getDate()
+      : 31;
     const availAllCheckedScan = document.getElementById('chkAvailAllMonth') && document.getElementById('chkAvailAllMonth').checked;
     const blankDaysPanel = document.getElementById('blankDaysPanel');
     const blankDaysGrid = document.getElementById('blankDaysGrid');
@@ -2189,7 +2384,9 @@
       });
       if (!availAllCheckedScan) {
         blankDaysPanel.style.display = 'block';
-        const optionsHtml = '<option value="">-- Select --</option>' + BLANK_STATUS_OPTIONS.map(o => '<option value="' + escapeHtml(o.label) + '">' + escapeHtml(o.label) + '</option>').join('');
+        const optionsHtml = '<option value="">-- Select --</option>' + BLANK_STATUS_OPTIONS
+          .map(o => '<option value="' + escapeHtml(o.label) + '">' + escapeHtml(o.label) + '</option>')
+          .join('');
         blankDaysList.forEach(d => {
           const card = document.createElement('div');
           card.className = 'blank-day-card';
@@ -2290,7 +2487,9 @@
       const workedCnt = ocrParsedRows.filter(r => r.type !== 'DG' && r.type !== 'SG' && r.type !== 'HA').length;
       const blankCnt = document.querySelectorAll('#blankDaysGrid .blank-day-card').length;
       const availAll = !!(document.getElementById('chkAvailAllMonth') && document.getElementById('chkAvailAllMonth').checked);
-      const blankLine = availAll ? '<li>Available all month</li>' : '<li>' + blankCnt + ' blank day(s) detected</li>';
+      const blankLine = availAll
+        ? '<li>Available all month</li>'
+        : '<li>' + blankCnt + ' blank day(s) detected</li>';
       const dgCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'DG').length;
       const haCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'HA').length;
       const sgCnt = extraItems.filter(it => (it.type || '').toUpperCase() === 'SG').length;
@@ -2310,7 +2509,9 @@
     }
     window.__ocrScanning = false;
     const availChk = document.getElementById('chkAvailAllMonth');
-    if (availChk && availChk.checked) stepDone[5] = true;
+    if (availChk && availChk.checked) {
+      stepDone[5] = true;
+    }
     stepDone[2] = true;
     syncSequentialSteps();
     const _ocrCtrl = document.querySelector('.ocr-panel .ocr-controls');
@@ -2331,12 +2532,16 @@
           missingDays.push('Day ' + dNum);
         } else if (sel.value === 'Other') {
           const otherInp = document.querySelector('#blankDaysGrid .blank-day-other[data-day="' + dNum + '"]');
-          if (otherInp && !otherInp.value.trim()) missingDays.push('Day ' + dNum + ' (Other)');
+          if (otherInp && !otherInp.value.trim()) {
+            missingDays.push('Day ' + dNum + ' (Other)');
+          }
         } else if (sel.value === 'Assignment') {
           const aPos = document.querySelector('#blankDaysGrid .blank-day-assign-pos[data-day="' + dNum + '"]');
           const aHrs = document.querySelector('#blankDaysGrid .blank-day-assign-hrs[data-day="' + dNum + '"]');
           const aEarn = document.querySelector('#blankDaysGrid .blank-day-assign-earn[data-day="' + dNum + '"]');
-          if ((aPos && !aPos.value.trim()) || (aHrs && !aHrs.value.trim()) || (aEarn && !aEarn.value.trim())) missingDays.push('Day ' + dNum + ' (Assignment details)');
+          if ((aPos && !aPos.value.trim()) || (aHrs && !aHrs.value.trim()) || (aEarn && !aEarn.value.trim())) {
+            missingDays.push('Day ' + dNum + ' (Assignment details)');
+          }
         }
       });
       if (missingDays.length > 0) {
@@ -2347,6 +2552,7 @@
       }
     }
 
+    // Group daily rows by day so positive/negative amounts & hours cancel out cleanly
     const dayTotals = {};
     let dgCount = 0;
     let totalOtMins = 0;
@@ -2354,24 +2560,39 @@
 
     ocrParsedRows.forEach(row => {
       const amt = parseNum(row.earn);
+      const hrs = parseNum(row.hours);
       if (row.type === 'DG' || row.type === 'SG' || row.type === 'HA') {
-        extraItems.push({ type: row.type, day: row.day || '', desc: row.type + (row.day ? ' (Day ' + row.day + ')' : ''), hours: '', amount: amt.toFixed(2) });
+        extraItems.push({
+          type: row.type,
+          day: row.day || '',
+          desc: row.type + (row.day ? ' (Day ' + row.day + ')' : ''),
+          hours: '',
+          amount: amt.toFixed(2)
+        });
         dgCount++;
         return;
       }
+
       if (row.isOT && amt > 0) {
         const otM = toMinutes(row.otHours) || (toMinutes(row.hours) > 720 ? toMinutes(row.hours) - 720 : 0);
         const otP = parseNum(row.otPay) || (row.basePay > 0 && amt > row.basePay ? amt - row.basePay : 0);
         totalOtMins += otM;
         totalOtPay += otP;
       }
+
       const d = parseInt(row.day, 10);
       if (d >= 1 && d <= 31) {
-        if (!dayTotals[d]) dayTotals[d] = { pos: [], mins: 0, earn: 0, reason: [] };
+        if (!dayTotals[d]) {
+          dayTotals[d] = { pos: [], mins: 0, earn: 0, reason: [] };
+        }
         dayTotals[d].mins += toMinutes(row.hours);
         dayTotals[d].earn += amt;
-        if (row.pos && !dayTotals[d].pos.includes(row.pos)) dayTotals[d].pos.push(row.pos);
-        if (row.reason && !dayTotals[d].reason.includes(row.reason)) dayTotals[d].reason.push(row.reason);
+        if (row.pos && !dayTotals[d].pos.includes(row.pos)) {
+          dayTotals[d].pos.push(row.pos);
+        }
+        if (row.reason && !dayTotals[d].reason.includes(row.reason)) {
+          dayTotals[d].reason.push(row.reason);
+        }
       }
     });
 
@@ -2389,12 +2610,17 @@
       appliedDays++;
     });
 
+    // Update Page 1 Box 4 (Overtime hours/earnings) separately if any OT was found
     if (totalOtMins > 0 || totalOtPay > 0) {
       const l4HrsEl = document.getElementById('l4Hours');
       const l4PayEl = document.getElementById('l4Pay');
-      l4HrsEl.value = formatHrMin(toMinutes(l4HrsEl.value) + totalOtMins);
-      l4PayEl.value = (parseNum(l4PayEl.value) + totalOtPay).toFixed(2);
+      const existingOtM = toMinutes(l4HrsEl.value);
+      const existingOtP = parseNum(l4PayEl.value);
+      l4HrsEl.value = formatHrMin(existingOtM + totalOtMins);
+      l4PayEl.value = (existingOtP + totalOtPay).toFixed(2);
     }
+
+    const blankFilled = 0;
 
     renderExtraItems();
     recalculate(true);
@@ -2409,8 +2635,13 @@
     const btnEditBlank = document.getElementById('btnEditBlankDays');
     if (btnEditClaimed && lastAppliedClaimedRows.length > 0) btnEditClaimed.style.display = 'inline-block';
     const availAllEl = document.getElementById('chkAvailAllMonth');
-    if (btnEditBlank) btnEditBlank.style.display = (availAllEl && availAllEl.checked) ? 'none' : 'inline-block';
-    ocrProgressText.textContent = 'Applied ' + appliedDays + ' day(s)' + (dgCount ? ', ' + dgCount + ' DG/SG/HA item(s)' : '') + (totalOtPay > 0 || totalOtMins > 0 ? ', and OT to Box 4' : '') + '!';
+    if (btnEditBlank) {
+      btnEditBlank.style.display = (availAllEl && availAllEl.checked) ? 'none' : 'inline-block';
+    }
+    ocrProgressText.textContent = 'Applied ' + appliedDays + ' day(s)' +
+      (blankFilled ? ', ' + blankFilled + ' blank day(s) filled' : '') +
+      (dgCount ? ', ' + dgCount + ' DG/SG/HA item(s)' : '') +
+      (totalOtPay > 0 || totalOtMins > 0 ? ', and OT to Box 4' : '') + '!';
     setTimeout(() => { ocrProgressWrap.style.display = 'none'; }, 3500);
   });
 
@@ -2429,13 +2660,18 @@
   if (btnEditBlankDays) {
     btnEditBlankDays.addEventListener('click', () => {
       const blankPanelEl = document.getElementById('blankDaysPanel');
-      if (blankPanelEl) { blankPanelEl.style.display = 'block'; btnEditBlankDays.style.display = 'none'; }
+      if (blankPanelEl) {
+        blankPanelEl.style.display = 'block';
+        btnEditBlankDays.style.display = 'none';
+      }
     });
   }
 
   // --- Job Schedule Ranges (Position or Higher) ---
   const jobRangesList = document.getElementById('jobRangesList');
-  let jobRanges = [{ start: '', end: '', job: '' }];
+  let jobRanges = [
+    { start: '', end: '', job: '' }
+  ];
 
   function renderJobRanges() {
     jobRangesList.innerHTML = '';
@@ -2475,6 +2711,7 @@
     const btnEdit = document.getElementById('btnEditJobRanges');
     const btnAdd = document.getElementById('btnAddJobRange');
     const btnApply = document.getElementById('btnApplyJobRanges');
+
     const parts = [];
     let latestEnd = -1;
     let latestJob = '';
@@ -2486,10 +2723,17 @@
         const from = Math.max(1, Math.min(s, e));
         const to = Math.min(getDaysInSelectedMonth(), Math.max(s, e));
         parts.push('<b>Days ' + from + '–' + to + ':</b> ' + escapeHtml(j));
-        if (to >= latestEnd) { latestEnd = to; latestJob = j; }
+        if (to >= latestEnd) {
+          latestEnd = to;
+          latestJob = j;
+        }
       }
     });
-    if (latestJob) { try { localStorage.setItem(STORAGE_KEY + '_last_job', latestJob); } catch (e) {} }
+
+    if (latestJob) {
+      try { localStorage.setItem(STORAGE_KEY + '_last_job', latestJob); } catch (e) {}
+    }
+
     if (summary) {
       summary.innerHTML = parts.length ? '<ul style="margin:0; padding-left:18px; line-height:1.55;"><li>' + parts.join('</li><li>') + '</li></ul>' : 'No jobs set.';
       summary.style.display = 'block';
@@ -2510,12 +2754,15 @@
   function getDaysInSelectedMonth() {
     const mVal = ocrTargetMonth ? ocrTargetMonth.value : 'ALL';
     const yVal = (ocrTargetYear && parseInt(ocrTargetYear.value, 10)) || (2000 + (parseInt(document.getElementById('claimYear').value, 10) || 26));
-    if (mVal !== 'ALL') return new Date(yVal, parseInt(mVal, 10), 0).getDate();
+    if (mVal !== 'ALL') {
+      return new Date(yVal, parseInt(mVal, 10), 0).getDate();
+    }
     return 31;
   }
 
   function applyJobRangesToPage2() {
     const maxDays = getDaysInSelectedMonth();
+    // Clear days beyond the selected month
     for (let d = maxDays + 1; d <= 31; d++) {
       const el = document.querySelector('.daily-higher[data-day="' + d + '"]');
       if (el) el.value = '';
@@ -2563,13 +2810,25 @@
   renderExtraItems();
   loadState();
 
+  // --- Personal Information Panel (Confirm -> read-only on form + hide fillable section + show Edit) ---
   const PI_MAP = [
-    ['piName', 'empName'], ['piPayroll', 'payrollNo'], ['piStreet', 'addrStreet'],
-    ['piCity', 'addrCity'], ['piState', 'addrState'], ['piZip', 'addrZip'],
-    ['piHomeArea', 'homeArea'], ['piHomeNum', 'homeNum'], ['piWorkArea', 'workArea'],
-    ['piWorkNum', 'workNum'], ['piPosition', 'position'], ['piWorkLoc', 'workLoc'],
-    ['piSupervisor', 'supervisor'], ['piSeniorityDate', 'seniorityDate'],
-    ['piServiceDate', 'serviceDate'], ['piTpaHours', 'l1Hours'], ['piTpa', 'l1Pay']
+    ['piName', 'empName'],
+    ['piPayroll', 'payrollNo'],
+    ['piStreet', 'addrStreet'],
+    ['piCity', 'addrCity'],
+    ['piState', 'addrState'],
+    ['piZip', 'addrZip'],
+    ['piHomeArea', 'homeArea'],
+    ['piHomeNum', 'homeNum'],
+    ['piWorkArea', 'workArea'],
+    ['piWorkNum', 'workNum'],
+    ['piPosition', 'position'],
+    ['piWorkLoc', 'workLoc'],
+    ['piSupervisor', 'supervisor'],
+    ['piSeniorityDate', 'seniorityDate'],
+    ['piServiceDate', 'serviceDate'],
+    ['piTpaHours', 'l1Hours'],
+    ['piTpa', 'l1Pay']
   ];
 
   function formatDollarInput(val) {
@@ -2579,8 +2838,16 @@
   }
   const piTpaEl = document.getElementById('piTpa');
   const l1PayEl = document.getElementById('l1Pay');
-  if (piTpaEl) piTpaEl.addEventListener('blur', () => { if (piTpaEl.value.trim()) piTpaEl.value = formatDollarInput(piTpaEl.value); });
-  if (l1PayEl) l1PayEl.addEventListener('blur', () => { if (l1PayEl.value.trim()) l1PayEl.value = formatDollarInput(l1PayEl.value); });
+  if (piTpaEl) {
+    piTpaEl.addEventListener('blur', () => {
+      if (piTpaEl.value.trim()) piTpaEl.value = formatDollarInput(piTpaEl.value);
+    });
+  }
+  if (l1PayEl) {
+    l1PayEl.addEventListener('blur', () => {
+      if (l1PayEl.value.trim()) l1PayEl.value = formatDollarInput(l1PayEl.value);
+    });
+  }
 
   const piFormBody = document.getElementById('piFormBody');
   const btnConfirmPI = document.getElementById('btnConfirmPersonalInfo');
@@ -2592,6 +2859,7 @@
     if (digits.length >= 3) return digits.slice(0, 2) + '/' + digits.slice(2);
     return digits;
   }
+
 
   function formatPhoneNum(val) {
     const digits = String(val || '').replace(/\D/g, '').slice(0, 7);
@@ -2607,9 +2875,13 @@
     areaEl.addEventListener('input', () => {
       const digits = areaEl.value.replace(/\D/g, '').slice(0, 3);
       areaEl.value = digits;
-      if (digits.length === 3) numEl.focus();
+      if (digits.length === 3) {
+        numEl.focus();
+      }
     });
-    numEl.addEventListener('input', () => { numEl.value = formatPhoneNum(numEl.value); });
+    numEl.addEventListener('input', () => {
+      numEl.value = formatPhoneNum(numEl.value);
+    });
   }
 
   wirePhonePair('piHomeArea', 'piHomeNum');
@@ -2620,7 +2892,9 @@
     if (!el) return;
     el.addEventListener('input', () => {
       const raw = el.value.replace(/\D/g, '');
-      if (raw.length > 0 && /^\d/.test(el.value.trim())) el.value = formatMmDdYyyy(el.value);
+      if (raw.length > 0 && /^\d/.test(el.value.trim())) {
+        el.value = formatMmDdYyyy(el.value);
+      }
     });
   });
 
@@ -2630,7 +2904,9 @@
       const dst = document.getElementById(dstId);
       if (src && dst) {
         let val = src.value;
-        if (srcId === 'piTpaHours' && /^(n[/\\]a)$/i.test(val.trim())) val = '';
+        if (srcId === 'piTpaHours' && /^(n[/\\]a)$/i.test(val.trim())) {
+          val = '';
+        }
         dst.value = val;
         dst.readOnly = true;
         dst.tabIndex = -1;
@@ -2654,15 +2930,26 @@
     PI_MAP.forEach(([srcId, dstId]) => {
       const src = document.getElementById(srcId);
       const dst = document.getElementById(dstId);
-      if (src && dst && dst.value) src.value = dst.value;
+      if (src && dst && dst.value) {
+        src.value = dst.value;
+      }
     });
   }
 
   const PI_REQUIRED_FIELDS = [
-    ['piName', 'Name'], ['piPayroll', 'Payroll No.'], ['piStreet', 'Home Address (street)'],
-    ['piCity', 'City'], ['piState', 'State'], ['piZip', 'Zip'], ['piPosition', 'Position'],
-    ['piWorkLoc', 'Work Location'], ['piSupervisor', 'Supervisor'], ['piSeniorityDate', 'Seniority Date'],
-    ['piServiceDate', 'Original Service Date'], ['piClaimType', 'Claim Type'], ['piTpaHours', 'TPA Hours'],
+    ['piName', 'Name'],
+    ['piPayroll', 'Payroll No.'],
+    ['piStreet', 'Home Address (street)'],
+    ['piCity', 'City'],
+    ['piState', 'State'],
+    ['piZip', 'Zip'],
+    ['piPosition', 'Position'],
+    ['piWorkLoc', 'Work Location'],
+    ['piSupervisor', 'Supervisor'],
+    ['piSeniorityDate', 'Seniority Date'],
+    ['piServiceDate', 'Original Service Date'],
+    ['piClaimType', 'Claim Type'],
+    ['piTpaHours', 'TPA Hours'],
     ['piTpa', 'TPA (Monthly Guarantee)']
   ];
 
@@ -2671,7 +2958,9 @@
       const missing = [];
       PI_REQUIRED_FIELDS.forEach(([id, label]) => {
         const el = document.getElementById(id);
-        if (el && !el.value.trim()) missing.push(label);
+        if (el && !el.value.trim()) {
+          missing.push(label);
+        }
       });
       if (missing.length > 0) {
         alert('Please fill in the following required Personal Information field(s):\n- ' + missing.join('\n- '));
@@ -2686,7 +2975,9 @@
       if (piFormBody) piFormBody.style.display = 'none';
       if (btnEditPI) btnEditPI.style.display = 'inline-block';
       saveState();
-      alert('Upload screenshots of timeslip inquiry for the month your claiming. If overtime was made go into that timeslip, screenshot that screen.');
+      alert(
+        'Upload screenshots of timeslip inquiry for the month your claiming. If overtime was made go into that timeslip, screenshot that screen.'
+      );
     });
   }
   if (btnEditPI) {
@@ -2695,6 +2986,7 @@
       btnEditPI.style.display = 'none';
     });
   }
+  // Make the form read-only (only edited via the top panels)
   document.querySelectorAll('.page input').forEach(inp => {
     if (inp.id === 'empSigDate') return;
     inp.readOnly = true;
@@ -2702,21 +2994,59 @@
     inp.style.pointerEvents = 'none';
   });
 
+
+
+
   // --- Sequential Step-by-Step Workflow Controller ---
   const piPanelEl = document.getElementById('piPanel');
   const ocrPanelEl = document.querySelector('.ocr-panel');
   const extraPanelEl = document.getElementById('extraPanel');
   const jobPanelEl = document.getElementById('jobPanel');
+  const bottomPrintBarEl = document.getElementById('bottomPrintBar');
   const formPagesList = Array.from(document.querySelectorAll('.page'));
+
   const stepDone = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+  function resetStepsAfter(stepNum) {
+    for (let s = stepNum + 1; s <= 6; s++) {
+      stepDone[s] = false;
+    }
+    if (stepNum <= 2) {
+      lastAppliedClaimedRows = [];
+      ocrParsedRows = [];
+      ocrSeenSignatures.clear();
+      renderOcrReview();
+      const _bp = document.getElementById('blankDaysPanel');
+      const _bg = document.getElementById('blankDaysGrid');
+      if (_bp) _bp.style.display = 'none';
+      if (_bg) _bg.innerHTML = '';
+    }
+    if (stepNum <= 3) {
+      const b4 = document.getElementById('btnDoneClaimsStep');
+      if (b4) b4.style.display = 'inline-block';
+    }
+    if (stepNum <= 4) {
+      const _bp = document.getElementById('blankDaysPanel');
+      if (_bp && !(document.getElementById('chkAvailAllMonth') && document.getElementById('chkAvailAllMonth').checked)) {
+        _bp.style.display = 'block';
+      }
+    }
+    setFinalPagesVisible(false);
+    syncSequentialSteps();
+  }
+
 
   function setFinalPagesVisible(show) {
     formPagesList.forEach(p => { p.style.display = show ? 'flex' : 'none'; });
+    
   }
 
   function syncSequentialSteps() {
     const availAllEl = document.getElementById('chkAvailAllMonth');
-    if (availAllEl && availAllEl.checked) stepDone[5] = true;
+    if (availAllEl && availAllEl.checked) {
+      stepDone[5] = true;
+    }
+
     if (piPanelEl) piPanelEl.style.display = 'block';
     if (jobPanelEl) jobPanelEl.style.display = stepDone[1] ? 'block' : 'none';
     if (ocrPanelEl) ocrPanelEl.style.display = (stepDone[1] && stepDone[6]) ? 'block' : 'none';
@@ -2726,6 +3056,7 @@
     const isScanning = !!window.__ocrScanning;
     const showS3 = !isScanning && stepDone[2] && !stepDone[3];
 
+    // Hide red-circled Step 2 controls once Step 3 is populated, keeping Scan Summary visible
     const ocrControlsEl = document.querySelector('.ocr-panel .ocr-controls');
     const ocrHintEl = document.querySelector('.ocr-panel .ocr-hint');
     const ocrActionsRow = btnApplyOcr ? btnApplyOcr.parentElement : null;
@@ -2755,10 +3086,12 @@
       }
     }
 
+    // Step 4 (Claims) stays in its own section; once confirmed, show a compact Edit card
     const s4Card = document.getElementById('step4SummaryCard');
     if (extraPanelEl) extraPanelEl.style.display = (stepDone[3] && !stepDone[4]) ? 'block' : 'none';
     if (s4Card) s4Card.style.display = stepDone[4] ? 'block' : 'none';
 
+    // Step 5 (Blank Days) requires Step 4 Confirmed AND not Available all month; once confirmed, keep a compact Edit card
     const step5PanelEl = document.getElementById('step5Panel');
     const blankEl = document.getElementById('blankDaysPanel');
     const s5Card = document.getElementById('step5SummaryCard');
@@ -2771,8 +3104,9 @@
       const showS5Card = stepDone[4] && (stepDone[5] || isAvailAll);
       s5Card.style.display = showS5Card ? 'block' : 'none';
       if (showS5Card && s5SumText) {
-        if (isAvailAll) s5SumText.textContent = 'Available all month.';
-        else {
+        if (isAvailAll) {
+          s5SumText.textContent = 'Available all month.';
+        } else {
           const bCnt = document.querySelectorAll('#blankDaysGrid .blank-day-card').length;
           s5SumText.textContent = bCnt ? (bCnt + ' Non-Worked days(s) confirmed.') : 'Non-Worked days(s) confirmed.';
         }
@@ -2783,6 +3117,8 @@
       btnApplyOcr.style.display = showStep5 ? 'inline-block' : 'none';
     }
 
+    // Jobs Held (now Step 2) stays visible after Step 1
+
     const allDone = stepDone[1] && stepDone[2] && stepDone[3] && stepDone[4] && stepDone[5] && stepDone[6];
     setFinalPagesVisible(allDone);
   }
@@ -2790,38 +3126,62 @@
   syncSequentialSteps();
 
   const _btnEditS3Card = document.getElementById('btnEditStep3Card');
-  if (_btnEditS3Card) _btnEditS3Card.addEventListener('click', () => {
-    if (lastAppliedClaimedRows.length > 0 && ocrParsedRows.length === 0) {
-      ocrParsedRows = lastAppliedClaimedRows.map(x => Object.assign({}, x));
-      renderOcrReview();
-    }
-    stepDone[3] = false;
-    syncSequentialSteps();
-  });
+  if (_btnEditS3Card) {
+    _btnEditS3Card.addEventListener('click', () => {
+      if (lastAppliedClaimedRows.length > 0 && ocrParsedRows.length === 0) {
+        ocrParsedRows = lastAppliedClaimedRows.map(x => Object.assign({}, x));
+        renderOcrReview();
+      }
+      stepDone[3] = false;
+      syncSequentialSteps();
+    });
+  }
   const _btnEditS4Card = document.getElementById('btnEditStep4Card');
-  if (_btnEditS4Card) _btnEditS4Card.addEventListener('click', () => {
-    stepDone[4] = false;
-    const b4 = document.getElementById('btnDoneClaimsStep');
-    if (b4) b4.style.display = 'inline-block';
-    syncSequentialSteps();
-  });
+  if (_btnEditS4Card) {
+    _btnEditS4Card.addEventListener('click', () => {
+      stepDone[4] = false;
+      const b4 = document.getElementById('btnDoneClaimsStep');
+      if (b4) b4.style.display = 'inline-block';
+      syncSequentialSteps();
+    });
+  }
   const _btnEditS5Card = document.getElementById('btnEditStep5Card');
-  if (_btnEditS5Card) _btnEditS5Card.addEventListener('click', () => {
-    stepDone[5] = false;
-    syncSequentialSteps();
-  });
+  if (_btnEditS5Card) {
+    _btnEditS5Card.addEventListener('click', () => {
+      stepDone[5] = false;
+      syncSequentialSteps();
+    });
+  }
 
+  // Step 1 Confirm -> collapse to Edit, reveal Step 2
   const _btnCPI = document.getElementById('btnConfirmPersonalInfo');
   const _btnEPI = document.getElementById('btnEditPersonalInfo');
-  if (_btnCPI) _btnCPI.addEventListener('click', () => {
-    const piBody = document.getElementById('piFormBody');
-    if (piBody && piBody.style.display === 'none') { stepDone[1] = true; syncSequentialSteps(); }
-  });
-  if (_btnEPI) _btnEPI.addEventListener('click', () => { stepDone[1] = false; syncSequentialSteps(); });
+  if (_btnCPI) {
+    _btnCPI.addEventListener('click', () => {
+      const piBody = document.getElementById('piFormBody');
+      if (piBody && piBody.style.display === 'none') {
+        stepDone[1] = true;
+        syncSequentialSteps();
+      }
+    });
+  }
+  if (_btnEPI) {
+    _btnEPI.addEventListener('click', () => {
+      stepDone[1] = false;
+      syncSequentialSteps();
+    });
+  }
 
+  // Step 2 OCR file upload -> mark Step 2 done, reveal Step 3
   const _ocrInp = document.getElementById('ocrFileInput');
-  if (_ocrInp) _ocrInp.addEventListener('change', () => { window.__ocrScanning = true; syncSequentialSteps(); });
+  if (_ocrInp) {
+    _ocrInp.addEventListener('change', () => {
+      window.__ocrScanning = true;
+      syncSequentialSteps();
+    });
+  }
 
+  // Add Done button for Step 3 (Review Worked Days)
   const ocrActionsBar = document.querySelector('#btnApplyOcr') ? document.querySelector('#btnApplyOcr').parentElement : null;
   if (ocrActionsBar && !document.getElementById('btnDoneStep3')) {
     const btnS3 = document.createElement('button');
@@ -2831,18 +3191,104 @@
     btnS3.textContent = 'Confirm Worked Days';
     btnS3.style.display = 'none';
     ocrActionsBar.insertBefore(btnS3, document.getElementById('btnApplyOcr'));
-    btnS3.addEventListener('click', () => {
+    btnS3.addEventListener('click', async () => {
+      const posNow = (
+        (document.getElementById('piPosition') && document.getElementById('piPosition').value) ||
+        (document.getElementById('position') && document.getElementById('position').value) ||
+        ''
+      ).trim().toLowerCase();
+
+      // Re-prompt if overtime was detected and no time was inputted
+      for (const row of ocrParsedRows) {
+        if (row.type === 'DG' || row.type === 'SG' || row.type === 'HA') continue;
+        const amtNow = parseNum(row.earn);
+        const hrsNow = toMinutes(row.hours);
+        if (row.isOT && amtNow > 0 && hrsNow <= 0) {
+          const res = await askOvertimeModal(row.day, row.pos);
+          if (res === null || ((res.h || 0) === 0 && (res.m || 0) === 0)) {
+            alert('Overtime detected on Day ' + row.day + '. Please enter hours over 12 before confirming.');
+            return;
+          }
+          const mStr = String(res.m).padStart(2, '0');
+          row.otHours = res.m > 0 ? (res.h + '.' + mStr) : String(res.h);
+          row.hours = res.m > 0 ? ((12 + res.h) + '.' + mStr) : String(12 + res.h);
+          if (posNow !== 'conductor') {
+            const otCalc = ((res.h * 60) + res.m) * 1.0436;
+            const impliedBase = amtNow - otCalc;
+            const diff100 = Math.abs(impliedBase - 505.92);
+            const diff104 = Math.abs(impliedBase - 530.00);
+            row.basePay = diff100 < diff104 ? 505.92 : 530.00;
+            row.col8 = diff100 < diff104 ? '100' : '104';
+            row.otPay = otCalc.toFixed(2);
+          }
+        }
+      }
+
+      // Block advancing if any paid working row is missing hours
+      const missingHoursRows = ocrParsedRows.filter(row =>
+        row.type !== 'DG' && row.type !== 'SG' && row.type !== 'HA' &&
+        parseNum(row.earn) > 0 && !String(row.hours || '').trim()
+      );
+      if (missingHoursRows.length > 0) {
+        renderOcrReview();
+        const firstMissing = document.querySelector('#ocrReviewBody .ocr-hours-missing');
+        if (firstMissing) firstMissing.focus();
+        const daysList = missingHoursRows.map(r => 'Day ' + r.day + (r.pos ? ' (' + r.pos + ')' : '')).join(', ');
+        alert('Please enter Hours for: ' + daysList);
+        return;
+      }
+
+      // Apply worked rows to daily form
       const dayTotals = {};
       ocrParsedRows.forEach(row => {
         if (row.type === 'DG' || row.type === 'SG' || row.type === 'HA') return;
         const d = parseInt(row.day, 10);
         if (d >= 1 && d <= 31) {
           if (!dayTotals[d]) dayTotals[d] = { pos: [], mins: 0, earn: 0 };
-          dayTotals[d].mins += toMinutes(row.hours);
-          dayTotals[d].earn += parseNum(row.earn);
+          const amtRow = parseNum(row.earn);
+          const hrsStr = String(row.hours || '').trim();
+          dayTotals[d].mins += toMinutes(hrsStr);
+          dayTotals[d].earn += amtRow;
           if (row.pos && !dayTotals[d].pos.includes(row.pos)) dayTotals[d].pos.push(row.pos);
         }
       });
+
+      // Validate OT math check if any OT rows exist
+      let otMismatchRow = null;
+      for (const row of ocrParsedRows) {
+        if (!row.isOT) continue;
+        const amtNow = parseNum(row.earn);
+        const baseNow = row.basePay || (posNow === 'conductor' ? 521.91 : 530.00);
+        const otPayNow = parseNum(row.otPay);
+        const otMinsNow = toMinutes(row.otHours);
+        if (posNow !== 'conductor' && otMinsNow > 0) {
+          const expectedOt = otMinsNow * 1.0436;
+          if (Math.abs(expectedOt - otPayNow) > 0.25 && Math.abs((baseNow + expectedOt) - amtNow) > 0.25) {
+            otMismatchRow = row;
+            break;
+          }
+        }
+      }
+      if (otMismatchRow) {
+        const res = await askOvertimeModal(otMismatchRow.day, otMismatchRow.pos);
+        if (res === null || ((res.h || 0) === 0 && (res.m || 0) === 0)) {
+          alert('Overtime calculation on Day ' + otMismatchRow.day + ' does not match. Please re-enter overtime hours.');
+          return;
+        }
+        const mStr = String(res.m).padStart(2, '0');
+        otMismatchRow.otHours = res.m > 0 ? (res.h + '.' + mStr) : String(res.h);
+        otMismatchRow.hours = res.m > 0 ? ((12 + res.h) + '.' + mStr) : String(12 + res.h);
+        if (posNow !== 'conductor') {
+          const otCalc = ((res.h * 60) + res.m) * 1.0436;
+          const impliedBase = parseNum(otMismatchRow.earn) - otCalc;
+          const diff100 = Math.abs(impliedBase - 505.92);
+          const diff104 = Math.abs(impliedBase - 530.00);
+          otMismatchRow.basePay = diff100 < diff104 ? 505.92 : 530.00;
+          otMismatchRow.col8 = diff100 < diff104 ? '100' : '104';
+          otMismatchRow.otPay = otCalc.toFixed(2);
+        }
+      }
+
       Object.keys(dayTotals).forEach(d => {
         const data = dayTotals[d];
         const posEl = document.querySelector('.daily-pos[data-day="' + d + '"]');
@@ -2852,6 +3298,7 @@
         if (hrsEl && data.mins !== 0) hrsEl.value = formatHrMin(data.mins);
         if (earnEl) earnEl.value = data.earn.toFixed(2);
       });
+      renderOcrReview();
       recalculate(true);
       saveState();
       stepDone[3] = true;
@@ -2859,8 +3306,14 @@
     });
   }
   const _btnEditClaimed = document.getElementById('btnEditClaimedDays');
-  if (_btnEditClaimed) _btnEditClaimed.addEventListener('click', () => { stepDone[3] = false; syncSequentialSteps(); });
+  if (_btnEditClaimed) {
+    _btnEditClaimed.addEventListener('click', () => {
+      stepDone[3] = false;
+      syncSequentialSteps();
+    });
+  }
 
+  // Step 4 Done -> collapse to Edit, reveal Step 5
   const extraHdrDiv = document.querySelector('#extraPanel .extra-panel-header > div');
   if (extraHdrDiv && !document.getElementById('btnDoneClaimsStep')) {
     const btnS4 = document.createElement('button');
@@ -2883,31 +3336,54 @@
     });
   }
   const _btnEditExtra = document.getElementById('btnEditExtraToggle');
-  if (_btnEditExtra) _btnEditExtra.addEventListener('click', () => {
-    stepDone[4] = false;
-    const b4 = document.getElementById('btnDoneClaimsStep');
-    if (b4) b4.style.display = 'inline-block';
-    syncSequentialSteps();
-  });
+  if (_btnEditExtra) {
+    _btnEditExtra.addEventListener('click', () => {
+      stepDone[4] = false;
+      const b4 = document.getElementById('btnDoneClaimsStep');
+      if (b4) b4.style.display = 'inline-block';
+      syncSequentialSteps();
+    });
+  }
 
+  // Step 5 Apply to Form -> mark Step 5 done, reveal Step 6
   const _btnApplyOcr = document.getElementById('btnApplyOcr');
-  if (_btnApplyOcr) _btnApplyOcr.addEventListener('click', () => { stepDone[2] = true; stepDone[3] = true; stepDone[5] = true; syncSequentialSteps(); });
-
+  if (_btnApplyOcr) {
+    _btnApplyOcr.addEventListener('click', () => {
+      stepDone[2] = true;
+      stepDone[3] = true;
+      stepDone[5] = true;
+      syncSequentialSteps();
+    });
+  }
   const _btnEditBlank = document.getElementById('btnEditBlankDays');
-  if (_btnEditBlank) _btnEditBlank.addEventListener('click', () => { stepDone[5] = false; syncSequentialSteps(); });
+  if (_btnEditBlank) {
+    _btnEditBlank.addEventListener('click', () => {
+      stepDone[5] = false;
+      syncSequentialSteps();
+    });
+  }
 
+  // Step 6 Apply -> collapse to Edit, reveal final form + bottom Print/Save as PDF
   const _btnApplyJobs = document.getElementById('btnApplyJobRanges');
-  if (_btnApplyJobs) _btnApplyJobs.addEventListener('click', () => { stepDone[6] = true; syncSequentialSteps(); });
+  if (_btnApplyJobs) {
+    _btnApplyJobs.addEventListener('click', () => {
+      stepDone[6] = true;
+      syncSequentialSteps();
+    });
+  }
 
+
+  // Auto-scale form preview pages on narrow mobile screens so nothing is chopped off
   function autoScalePreviewPages() {
     const pages = Array.from(document.querySelectorAll('.page'));
     if (!pages.length) return;
     const isMobile = window.innerWidth < 840;
     pages.forEach(p => {
       if (isMobile) {
-        const pagePxWidth = 8.5 * 96;
+        const pagePxWidth = 8.5 * 96; // 816px
         const availWidth = Math.max(300, window.innerWidth - 16);
-        p.style.zoom = Math.min(1, availWidth / pagePxWidth);
+        const scale = Math.min(1, availWidth / pagePxWidth);
+        p.style.zoom = scale;
         p.style.boxShadow = '0 2px 10px rgba(0,0,0,0.12)';
         p.style.marginLeft = 'auto';
         p.style.marginRight = 'auto';
@@ -2919,6 +3395,7 @@
   window.addEventListener('resize', autoScalePreviewPages);
   window.addEventListener('orientationchange', autoScalePreviewPages);
   setTimeout(autoScalePreviewPages, 100);
+  // Ensure pages rescale whenever final preview becomes visible
   const _origSetFinal = setFinalPagesVisible;
   setFinalPagesVisible = function(show) {
     _origSetFinal(show);
@@ -2927,23 +3404,34 @@
 
   syncPersonalInfoFromForm();
 
+  // Auto-fill Employee Signature Date on Print / Save as PDF
   const btnPrintPdf = document.getElementById('btnPrintPdf');
   if (btnPrintPdf) {
     btnPrintPdf.addEventListener('click', () => {
-      alert('Before signing or submitting a claim, the employee is responsible for reviewing and verifying all entries, pay rates, hours, calculations, and totals against official records and applicable agreements or awards. If anything is unclear, contact your local union representative for assistance.');
+      alert(
+        'Before signing or submitting a claim, the employee is responsible for reviewing and verifying all entries, pay rates, hours, calculations, and totals against official records and applicable agreements or awards. If anything is unclear, contact your local union representative for assistance.'
+      );
       const empSigDateEl = document.getElementById('empSigDate');
       if (empSigDateEl) {
         const now = new Date();
         const mm = String(now.getMonth() + 1).padStart(2, '0');
         const dd = String(now.getDate()).padStart(2, '0');
-        empSigDateEl.value = mm + '/' + dd + '/' + now.getFullYear();
+        const yyyy = now.getFullYear();
+        empSigDateEl.value = mm + '/' + dd + '/' + yyyy;
         saveState();
       }
       window.print();
-      setTimeout(() => { alert('Once printed or saved as PDF, press Clear Monthly Claim, to start a new month.'); }, 600);
+      setTimeout(() => {
+        alert('Once printed or saved as PDF, press Clear Monthly Claim, to start a new month.');
+      }, 600);
     });
   }
+
+
 })();
 </script>
+
+
+
 </body>
 </html>
