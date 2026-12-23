@@ -706,7 +706,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.7</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.8</span>
   </div>
 </div>
 
@@ -962,6 +962,17 @@
   <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
     <button type="button" class="btn btn-primary" id="btnApplyOcr" style="display:none;">Confirmed</button>
   </div>
+</div>
+
+
+<div class="job-panel no-print" id="step7Panel" style="display:none;">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 7: Days Off Offset</span>
+  </div>
+  <label style="display:inline-flex; align-items:center; gap:8px; font-size:9pt; font-weight:bold; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px 12px; cursor:pointer;">
+    <input type="checkbox" id="chkNoDaysOffOffset" style="width:17px; height:17px; cursor:pointer; accent-color:#2563eb;">
+    Do not offset TPA for Days Off
+  </label>
 </div>
 
 <!-- PAGE 1 -->
@@ -1568,7 +1579,9 @@
       }
       // Off-screen $500.92 TPA deduction: triggers when no money is made (earn <= 0 && hrs <= 0)
       // and it is a deductible/N/A status (or non-working custom Other without pay)
-      if (earn <= 0 && hrs <= 0 && pos !== '' && !isNoDeduct) {
+      const noDaysOffOffset = !!(document.getElementById('chkNoDaysOffOffset') && document.getElementById('chkNoDaysOffOffset').checked);
+      const isDaysOff = /^(days off|day off)$/i.test(pos) || /^(days off|day off)$/i.test(reason);
+      if (earn <= 0 && hrs <= 0 && pos !== '' && !isNoDeduct && !(noDaysOffOffset && isDaysOff)) {
         tpaDeductDays++;
       }
     }
@@ -1655,6 +1668,7 @@
       ocrTargetMonth: ocrTargetMonth ? ocrTargetMonth.value : '',
       ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '2026',
       chkAvailAllMonth: document.getElementById('chkAvailAllMonth') ? document.getElementById('chkAvailAllMonth').checked : false,
+      chkNoDaysOffOffset: document.getElementById('chkNoDaysOffOffset') ? document.getElementById('chkNoDaysOffOffset').checked : false,
       lastJobHeld: localStorage.getItem(STORAGE_KEY + '_last_job') || '',
       signatureDataUrl
     };
@@ -1691,6 +1705,7 @@
       if (s.ocrTargetYear && ocrTargetYear) ocrTargetYear.value = s.ocrTargetYear;
       syncClaimDateFields();
       if (typeof s.chkAvailAllMonth === 'boolean' && document.getElementById('chkAvailAllMonth')) document.getElementById('chkAvailAllMonth').checked = s.chkAvailAllMonth;
+      if (typeof s.chkNoDaysOffOffset === 'boolean' && document.getElementById('chkNoDaysOffOffset')) document.getElementById('chkNoDaysOffOffset').checked = s.chkNoDaysOffOffset;
       renderJobRanges();
 
       renderExtraItems();
@@ -1735,6 +1750,8 @@
     // Reset Claim Month/Year & Available all month to default
     if (ocrTargetMonth) ocrTargetMonth.value = '';
     if (ocrTargetYear) ocrTargetYear.value = '2026';
+    const _noOffsetChk = document.getElementById('chkNoDaysOffOffset');
+    if (_noOffsetChk) _noOffsetChk.checked = false;
     const _availChk = document.getElementById('chkAvailAllMonth');
     if (_availChk) _availChk.checked = false;
     const _sumBar = document.getElementById('ocrSummaryBar');
@@ -3059,7 +3076,8 @@
 
   function setFinalPagesVisible(show) {
     formPagesList.forEach(p => { p.style.display = show ? 'flex' : 'none'; });
-    
+    const s7 = document.getElementById('step7Panel');
+    if (s7) s7.style.display = show ? 'block' : 'none';
   }
 
   function syncSequentialSteps() {
