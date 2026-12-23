@@ -706,7 +706,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.7</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.8</span>
   </div>
 </div>
 
@@ -821,7 +821,7 @@
     <div style="display:flex; gap:6px; flex-wrap:wrap;" id="jobHeaderActions">
       <button type="button" class="btn" id="btnEditJobRanges" style="display:none;">Edit</button>
       <button type="button" class="btn btn-success" id="btnAddJobRange">+ Add Job</button>
-      <button type="button" class="btn btn-primary" id="btnApplyJobRanges">Apply</button>
+      <button type="button" class="btn btn-primary" id="btnApplyJobRanges">Confirm</button>
     </div>
   </div>
   <div id="jobSummaryBar" style="display:none; font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;"></div>
@@ -917,7 +917,7 @@
 <!-- Interactive Additional Amounts Panel (Hidden on Print) -->
 <div class="job-panel no-print" id="step4SummaryCard" style="display:none;">
   <div class="job-panel-header">
-    <span class="job-panel-title">Step 5: Claims (DG, HG, and SG)</span>
+    <span class="job-panel-title">Step 5: Claims (DG, HA, and SG)</span>
     <button type="button" class="btn" id="btnEditStep4Card">Edit</button>
   </div>
   <div id="step4SummaryText" style="font-size:8.8pt; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px;">Claims confirmed.</div>
@@ -925,7 +925,7 @@
 
 <div class="extra-panel no-print" id="extraPanel">
   <div class="extra-panel-header">
-    <span class="extra-panel-title">Step 5: Claims (DG, HG, and SG)</span>
+    <span class="extra-panel-title">Step 5: Claims (DG, HA, and SG)</span>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button type="button" class="btn" id="btnEditExtraToggle">Edit</button>
       <button type="button" class="btn btn-success" id="btnAddExtraInline">Add</button>
@@ -2815,7 +2815,10 @@
     saveState();
   });
 
-  document.getElementById('btnApplyJobRanges').addEventListener('click', applyJobRangesToPage2);
+  document.getElementById('btnApplyJobRanges').addEventListener('click', () => {
+    applyJobRangesToPage2();
+    alert('Upload screenshots of time slip inquiry for the month your claiming. If months overlap, that's fine. It will only read the month your claiming.\n\nIf overtime is made, go into that timeslip, screenshot and upload.');
+  });
 
   renderJobRanges();
   renderExtraItems();
@@ -2995,9 +2998,7 @@
       if (piFormBody) piFormBody.style.display = 'none';
       if (btnEditPI) btnEditPI.style.display = 'inline-block';
       saveState();
-      alert(
-        'Upload screenshots of timeslip inquiry for the month your claiming. If overtime was made go into that timeslip, screenshot that screen.'
-      );
+
     });
   }
   if (btnEditPI) {
