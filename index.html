@@ -706,7 +706,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.5</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.6</span>
   </div>
 </div>
 
@@ -797,8 +797,11 @@
         </select>
       </div>
       <div class="pi-field">
-        <label for="piTpaHours">TPA Hours</label>
-        <input type="text" id="piTpaHours" value="N/A" placeholder="N/A">
+        <label>TPA Hours (Hr / Mn)</label>
+        <div class="pi-phone-split">
+          <input type="number" inputmode="numeric" id="piTpaHours" min="0" value="" placeholder="Hr" style="flex:1;text-align:center;">
+          <input type="number" inputmode="numeric" id="piTpaMins" min="0" max="59" value="" placeholder="Mn" style="flex:1;text-align:center;">
+        </div>
       </div>
       <div class="pi-field">
         <label for="piTpa">TPA (Monthly Guarantee)</label>
@@ -1627,7 +1630,7 @@
   }
 
   function saveState() {
-    const ids = ['claimMonth','claimYear','empName','payrollNo','addrStreet','addrCity','addrState','addrZip','homeArea','homeNum','workArea','workNum','position','workLoc','supervisor','seniorityDate','serviceDate','l1Hours','l1Pay','l2Days','l3Hours','l3Pay','l4Hours','l4Pay','l5Hours','l5Pay','l6Outside','l7Diff','empSigDate'];
+    const ids = ['claimMonth','claimYear','empName','payrollNo','addrStreet','addrCity','addrState','addrZip','homeArea','homeNum','workArea','workNum','position','workLoc','supervisor','seniorityDate','serviceDate','l1Hours','l1Pay','l2Days','l3Hours','l3Pay','l4Hours','l4Pay','l5Hours','l5Pay','l6Outside','l7Diff','empSigDate','piTpaMins'];
     const fields = {};
     ids.forEach(id => { fields[id] = document.getElementById(id).value; });
     const daily = {};
@@ -2909,8 +2912,17 @@
       const dst = document.getElementById(dstId);
       if (src && dst) {
         let val = src.value;
-        if (srcId === 'piTpaHours' && /^(n[/\\]a)$/i.test(val.trim())) {
-          val = '';
+        if (srcId === 'piTpaHours') {
+          const hrRaw = String(src.value || '').trim();
+          const mnEl = document.getElementById('piTpaMins');
+          const mnRaw = mnEl ? String(mnEl.value || '').trim() : '';
+          if (/^(n[/\\]?a)$/i.test(hrRaw) || (!hrRaw && !mnRaw)) {
+            val = '';
+          } else {
+            const hNum = Math.max(0, parseInt(hrRaw, 10) || 0);
+            const mNum = Math.max(0, Math.min(59, parseInt(mnRaw, 10) || 0));
+            val = mNum > 0 ? (hNum + '.' + String(mNum).padStart(2, '0')) : String(hNum);
+          }
         }
         dst.value = val;
         dst.readOnly = true;
@@ -2954,7 +2966,7 @@
     ['piSeniorityDate', 'Seniority Date'],
     ['piServiceDate', 'Original Service Date'],
     ['piClaimType', 'Claim Type'],
-    ['piTpaHours', 'TPA Hours'],
+    ['piTpaHours', 'TPA Hours (Hr)'],
     ['piTpa', 'TPA (Monthly Guarantee)']
   ];
 
