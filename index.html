@@ -706,7 +706,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.6</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.7</span>
   </div>
 </div>
 
@@ -836,6 +836,7 @@
 <div class="ocr-panel no-print">
   <div class="ocr-header">
     <span class="ocr-title">Step 3: Screenshots</span>
+    <button type="button" class="btn" id="btnReuploadOcr" style="display:none;">Reupload</button>
     <div class="ocr-controls">
       <label for="ocrTargetMonth" style="font-size:8.4pt;font-weight:bold;color:#1e293b;">Claim Month:</label>
       <select id="ocrTargetMonth" style="padding:5px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:8.6pt;font-weight:bold;background:#fff;">
@@ -1331,6 +1332,7 @@
   const STORAGE_KEY = 'nyd_claim_form_blank_state';
   const BLANK_STATUS_OPTIONS = [
     { label: 'Available',         hours: 0,  deduct: false },
+    { label: 'Days Off',          hours: 0,  deduct: true  },
     { label: 'Assignment',        hours: 0,  deduct: false },
     { label: 'Company Business',  hours: 12, deduct: false },
     { label: 'Rules Class',       hours: 12, deduct: false },
@@ -1339,7 +1341,6 @@
     { label: 'Jury Duty',         hours: 0,  deduct: false },
     { label: 'FMLA',              hours: 0,  deduct: true  },
     { label: 'Personal Business', hours: 0,  deduct: true  },
-    { label: 'Days Off',          hours: 0,  deduct: true  },
     { label: 'Family Emergency',  hours: 0,  deduct: true  },
     { label: 'Investigation',     hours: 0,  deduct: true  },
     { label: 'Furloughed',        hours: 0,  deduct: true  },
@@ -1600,7 +1601,8 @@
     if (grossEarn > 0 || hasExtra || force) els.l5Pay.value = (grossEarn > 0 || hasExtra) ? formatMoney(grossEarn) : '';
     if (stMins > 0 || force) els.l3Hours.value = stMins > 0 ? formatHrMin(stMins) : '';
     if (stPay > 0 || hasExtra || force) els.l3Pay.value = (stPay > 0 || hasExtra) ? formatMoney(stPay) : '';
-    if (workDays > 0 || force) els.l2Days.value = workDays > 0 ? String(workDays) : '';
+    const claimedMonthDays = getDaysInSelectedMonth();
+    if (claimedMonthDays > 0 || force) els.l2Days.value = claimedMonthDays > 0 ? String(claimedMonthDays) : '';
 
     const guarantee = parseNum(els.l1Pay.value);
     const mValTpa = ocrTargetMonth ? ocrTargetMonth.value : '';
@@ -1766,7 +1768,8 @@
       ['btnEditStep3Card', 3],
       ['btnEditStep4Card', 4],
       ['btnEditStep5Card', 5],
-      ['btnEditExtraToggle', 4]
+      ['btnEditExtraToggle', 4],
+      ['btnReuploadOcr', 2]
     ];
     map.forEach(([id, st]) => {
       const el = document.getElementById(id);
@@ -3029,6 +3032,7 @@
       stepDone[s] = false;
     }
     if (stepNum <= 2) {
+      stepDone[2] = false;
       lastAppliedClaimedRows = [];
       ocrParsedRows = [];
       ocrSeenSignatures.clear();
@@ -3076,10 +3080,15 @@
     // Hide red-circled Step 2 controls once Step 3 is populated, keeping Scan Summary visible
     const ocrControlsEl = document.querySelector('.ocr-panel .ocr-controls');
     const ocrHintEl = document.querySelector('.ocr-panel .ocr-hint');
+    const ocrSummaryEl = document.getElementById('ocrSummaryBar');
+    const btnReuploadEl = document.getElementById('btnReuploadOcr');
     const ocrActionsRow = btnApplyOcr ? btnApplyOcr.parentElement : null;
-    if (ocrControlsEl) ocrControlsEl.style.display = showS3 ? 'none' : 'flex';
-    if (ocrHintEl) ocrHintEl.style.display = showS3 ? 'none' : 'block';
-    if (ocrProgressWrap && showS3) ocrProgressWrap.style.display = 'none';
+    const hideOcrUpload = !isScanning && stepDone[2];
+    if (ocrControlsEl) ocrControlsEl.style.display = hideOcrUpload ? 'none' : 'flex';
+    if (ocrHintEl) ocrHintEl.style.display = hideOcrUpload ? 'none' : 'block';
+    if (ocrProgressWrap && hideOcrUpload) ocrProgressWrap.style.display = 'none';
+    if (ocrSummaryEl) ocrSummaryEl.style.display = hideOcrUpload ? 'block' : 'none';
+    if (btnReuploadEl) btnReuploadEl.style.display = hideOcrUpload ? 'inline-block' : 'none';
     if (ocrActionsRow) ocrActionsRow.style.display = showS3 ? 'none' : 'flex';
 
     const s3Card = document.getElementById('step3SummaryCard');
