@@ -626,7 +626,9 @@
     .daily-input { height: 17px !important; font-size: 7.3pt !important; }
     .bottom-table { margin-top: 6px !important; }
     .bottom-table td { padding: 4px 6px !important; font-size: 8pt !important; }
-    .page-footer-container { margin-top: 6px !important; }
+    .page-footer-container { display: flex !important; justify-content: space-between !important; align-items: flex-end !important; margin-top: 6px !important; padding-top: 4px !important; visibility: visible !important; }
+    .footer-disclaimer { display: block !important; visibility: visible !important; }
+    .page-number { display: block !important; visibility: visible !important; }
   }
 
   /* Mobile-friendly touch targets, iOS zoom prevention & preview banner */
@@ -707,7 +709,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.10</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.11</span>
   </div>
 </div>
 
