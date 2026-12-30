@@ -707,7 +707,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.8</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.10</span>
   </div>
 </div>
 
@@ -2210,23 +2210,52 @@
         });
         const txt = (result && result.data && result.data.text) ? result.data.text : '';
         allRaw.push('--- ' + file.name + ' ---\n' + txt.trim());
-        if (/SUPERVISOR\s+APPROVAL\s+SCREEN/i.test(txt)) {
-          const trnM = txt.match(/TRN\/ASGN:\s*([A-Za-z0-9\-]+)/i);
+        if (/SUPERVISOR\s+AP/i.test(txt) || /OVERTIME/i.test(txt)) {
+          const trnM = txt.match(/TRN\/?ASGN[:;\s]+([A-Za-z0-9\-]+)/i);
           const dateM = txt.match(/OF\s+(\d{2})\/(\d{2})\/(\d{2})/i);
-          const otLineM = txt.match(/OVERTIME\s*[:;]?\s*(\d{4})(?:\s+\d{3})?\s+(\d{4})(?:\s+\d{3})?(?:\s+(\d{4})(?:\s+\d{3})?)?/i);
-          if (trnM && dateM && otLineM) {
-            const supvVal = (otLineM[3] !== undefined) ? otLineM[3] : null;
-            const empVal = otLineM[2];
-            const chosen = (supvVal && supvVal.trim() !== '') ? supvVal : empVal;
-            const hh = parseInt(chosen.slice(0, 2), 10) || 0;
-            const mm = parseInt(chosen.slice(2, 4), 10) || 0;
+          const offDutyDayM = txt.match(/OFF\s+DUTY[^\n]*?(\d{2})\s+(\d{2})/i);
+          const orderDayM = txt.match(/ORDER\s+TIME[^\n]*?(\d{2})\s+(\d{2})/i);
+          const otColonM = txt.match(/OVERTIME[^\n]*?(\d{1,2})\s*[:;.]\s*(\d{2})/i);
+          const otFallbackM = !otColonM ? txt.match(/OVERTIME\s*[:;]?\s*(\d{4})(?:\s+\d{3})?\s+(\d{4})/i) : null;
+          let hh = 0, mm = 0, matchedOt = false;
+          if (otColonM) {
+            hh = parseInt(otColonM[1], 10) || 0;
+            mm = parseInt(otColonM[2], 10) || 0;
+            matchedOt = true;
+          } else if (otFallbackM) {
+            const raw = otFallbackM[2] || otFallbackM[1];
+            hh = parseInt(raw.slice(0, 2), 10) || 0;
+            mm = parseInt(raw.slice(2, 4), 10) || 0;
+            matchedOt = true;
+          }
+          if (matchedOt) {
+            const dayVal = dateM
+              ? String(parseInt(dateM[3], 10))
+              : (offDutyDayM ? String(parseInt(offDutyDayM[2], 10)) : (orderDayM ? String(parseInt(orderDayM[2], 10)) : ''));
+            const posVal = trnM ? trnM[1].toUpperCase() : '';
             supvApprovals.push({
-              pos: trnM[1].toUpperCase(),
-              day: String(parseInt(dateM[3], 10)),
+              pos: posVal,
+              day: dayVal,
               h: hh,
               m: mm,
-              source: supvVal ? 'SUPV' : 'EMP'
+              source: 'EMP_HHMM'
             });
+            const posNow = (
+              (document.getElementById('piPosition') && document.getElementById('piPosition').value) ||
+              (document.getElementById('position') && document.getElementById('position').value) ||
+              ''
+            ).trim().toLowerCase();
+            const otRate = (posNow === 'conductor') ? 1.0338 : 1.0436;
+            const otMins = (hh * 60) + mm;
+            const otPayAdd = otMins * otRate;
+            const l4HrsEl = document.getElementById('l4Hours');
+            const l4PayEl = document.getElementById('l4Pay');
+            if (l4HrsEl && l4PayEl && otMins > 0) {
+              const prevMins = toMinutes(l4HrsEl.value);
+              const prevPay = parseNum(l4PayEl.value);
+              l4HrsEl.value = formatHrMin(prevMins + otMins);
+              l4PayEl.value = (prevPay + otPayAdd).toFixed(2);
+            }
           }
         } else {
           const rows = parseTimeSlipText(txt);
