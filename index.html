@@ -583,32 +583,46 @@
     .pi-panel { display: none !important; }
   }
 
-  /* Print Styles: strict 2 pages, full-page fit */
-  @page { size: letter portrait; margin: 0.25in 0.35in 0.25in 0.35in; }
+  /* Print Styles: strict 2 pages, match preview 1:1 and fit to US Letter */
+  @page { size: letter portrait; margin: 0.25in 0.35in; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
     html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
     .no-print, .toolbar, .extra-panel, .ocr-panel, .job-panel, .sig-clear-btn { display: none !important; }
     input::placeholder { color: transparent !important; }
+    .page-scale-wrap {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      page-break-after: always !important;
+      break-after: page !important;
+    }
+    .page-scale-wrap:last-of-type {
+      page-break-after: avoid !important;
+      break-after: auto !important;
+    }
     .page {
       width: 100% !important;
       min-width: 0 !important;
       max-width: none !important;
-      min-height: 10.1in !important;
-      height: auto !important;
+      height: 10.35in !important;
+      min-height: 10.35in !important;
+      max-height: 10.35in !important;
       zoom: 1 !important;
       transform: none !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: space-between !important;
       margin: 0 !important;
-      padding: 0.08in 0.12in 0.18in 0.12in !important;
+      padding: 0.1in 0.15in !important;
       box-shadow: none !important;
-      page-break-after: always;
-      break-after: page;
+      page-break-after: avoid !important;
+      break-after: auto !important;
       overflow: visible !important;
     }
-    .page:last-child { page-break-after: avoid; }
     /* Page 1 balanced fit */
     h1 { font-size: 13pt; margin: 0 0 12px 0 !important; }
     .intro-text { margin-bottom: 12px !important; line-height: 1.5 !important; }
@@ -709,7 +723,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.12</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.13</span>
   </div>
 </div>
 
