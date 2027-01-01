@@ -584,7 +584,7 @@
   }
 
   /* Print Styles: strict 2 pages, match preview 1:1 and fit to US Letter */
-  @page { size: letter portrait; margin: 0.25in 0.35in; }
+  @page { size: letter portrait; margin: 0.25in; }
   @media print {
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
     html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
@@ -597,6 +597,8 @@
       margin: 0 !important;
       padding: 0 !important;
       overflow: visible !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
       page-break-after: always !important;
       break-after: page !important;
     }
@@ -605,23 +607,25 @@
       break-after: auto !important;
     }
     .page {
-      width: 100% !important;
+      width: 7.8in !important;
       min-width: 0 !important;
-      max-width: none !important;
-      height: 10.35in !important;
-      min-height: 10.35in !important;
-      max-height: 10.35in !important;
+      max-width: 7.8in !important;
+      height: 10.1in !important;
+      min-height: 0 !important;
+      max-height: 10.1in !important;
       zoom: 1 !important;
       transform: none !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: space-between !important;
-      margin: 0 !important;
-      padding: 0.1in 0.15in !important;
+      margin: 0 auto !important;
+      padding: 0.08in 0.12in !important;
       box-shadow: none !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
       page-break-after: avoid !important;
       break-after: auto !important;
-      overflow: visible !important;
+      overflow: hidden !important;
     }
     /* Page 1 balanced fit */
     h1 { font-size: 13pt; margin: 0 0 12px 0 !important; }
@@ -723,7 +727,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.14</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.15</span>
   </div>
 </div>
 
