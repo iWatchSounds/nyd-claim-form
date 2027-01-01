@@ -723,7 +723,7 @@
       <span class="save-status" id="saveStatus">Auto-save ready</span>
       <button type="button" class="btn btn-primary" id="btnPrintPdf">Print / Save as PDF</button>
     </div>
-    <span class="toolbar-version" id="toolbarVersion">Version 0.13</span>
+    <span class="toolbar-version" id="toolbarVersion">Version 0.14</span>
   </div>
 </div>
 
@@ -749,7 +749,7 @@
       </div>
       <div class="pi-field">
         <label for="piPayroll">Payroll No.</label>
-        <input type="text" id="piPayroll" value="" placeholder="Payroll No.">
+        <input type="text" inputmode="numeric" id="piPayroll" value="" placeholder="Payroll No.">
       </div>
       <div class="pi-field">
         <label for="piStreet">Home Address (street)</label>
@@ -765,20 +765,20 @@
       </div>
       <div class="pi-field">
         <label for="piZip">Zip</label>
-        <input type="text" id="piZip" value="" placeholder="ZIP">
+        <input type="text" inputmode="numeric" id="piZip" value="" placeholder="ZIP">
       </div>
       <div class="pi-field">
         <label>Home Phone</label>
         <div class="pi-phone-split">
-          <input type="text" id="piHomeArea" value="" placeholder="Area" style="width:62px;text-align:center;">
-          <input type="text" id="piHomeNum" value="" placeholder="Number" style="flex:1;">
+          <input type="text" inputmode="numeric" id="piHomeArea" value="" placeholder="Area" style="width:62px;text-align:center;">
+          <input type="text" inputmode="numeric" id="piHomeNum" value="" placeholder="Number" style="flex:1;">
         </div>
       </div>
       <div class="pi-field">
         <label>Work Phone</label>
         <div class="pi-phone-split">
-          <input type="text" id="piWorkArea" value="" placeholder="Area" style="width:62px;text-align:center;">
-          <input type="text" id="piWorkNum" value="" placeholder="Number" style="flex:1;">
+          <input type="text" inputmode="numeric" id="piWorkArea" value="" placeholder="Area" style="width:62px;text-align:center;">
+          <input type="text" inputmode="numeric" id="piWorkNum" value="" placeholder="Number" style="flex:1;">
         </div>
       </div>
       <div class="pi-field">
@@ -799,11 +799,11 @@
       </div>
       <div class="pi-field">
         <label for="piSeniorityDate">Seniority Date</label>
-        <input type="text" id="piSeniorityDate" value="" placeholder="MM/DD/YYYY">
+        <input type="text" inputmode="numeric" id="piSeniorityDate" value="" placeholder="MM/DD/YYYY">
       </div>
       <div class="pi-field">
         <label for="piServiceDate">Original Service Date</label>
-        <input type="text" id="piServiceDate" value="" placeholder="MM/DD/YYYY">
+        <input type="text" inputmode="numeric" id="piServiceDate" value="" placeholder="MM/DD/YYYY">
       </div>
       <div class="pi-field">
         <label for="piClaimType">Claim Type</label>
@@ -822,7 +822,7 @@
       </div>
       <div class="pi-field">
         <label for="piTpa">TPA (Monthly Guarantee)</label>
-        <input type="text" id="piTpa" value="" placeholder="$0.00">
+        <input type="text" inputmode="decimal" id="piTpa" value="" placeholder="$0.00">
       </div>
     </div>
     <div class="pi-actions">
@@ -990,6 +990,16 @@
     <input type="checkbox" id="chkNoDaysOffOffset" style="width:17px; height:17px; cursor:pointer; accent-color:#2563eb;">
     Do not offset TPA for Days Off
   </label>
+</div>
+
+<div class="job-panel no-print" id="step8Panel" style="display:none;">
+  <div class="job-panel-header">
+    <span class="job-panel-title">Step 8: Total Earnings from Outside Sources</span>
+  </div>
+  <div class="pi-field" style="max-width:260px;">
+    <label for="piOutsideEarnings">Amount ($)</label>
+    <input type="text" inputmode="decimal" id="piOutsideEarnings" value="0" placeholder="$0.00">
+  </div>
 </div>
 
 <!-- PAGE 1 -->
@@ -1646,6 +1656,12 @@
     const dailyDeductRate = (posTpa === 'conductor') ? 496.22 : 500.92;
     const baseTpa = isJuly2026 ? ((guarantee / 31) * 19) : guarantee;
     const newTpa = baseTpa - (tpaDeductDays * dailyDeductRate);
+    const _piOut = document.getElementById('piOutsideEarnings');
+    if (_piOut) {
+      const outRaw = _piOut.value.trim();
+      const outVal = outRaw ? parseNum(outRaw) : 0;
+      els.l6Outside.value = outVal > 0 ? ('$' + formatMoney(outVal)) : '$0.00';
+    }
     const outside = parseNum(els.l6Outside.value);
     const diff = Math.max(0, newTpa - grossEarn - outside);
     if (grossEarn > 0 || outside > 0 || hasExtra || tpaDeductDays > 0 || force) {
@@ -1686,6 +1702,7 @@
       ocrTargetYear: ocrTargetYear ? ocrTargetYear.value : '2026',
       chkAvailAllMonth: document.getElementById('chkAvailAllMonth') ? document.getElementById('chkAvailAllMonth').checked : false,
       chkNoDaysOffOffset: document.getElementById('chkNoDaysOffOffset') ? document.getElementById('chkNoDaysOffOffset').checked : false,
+      piOutsideEarnings: document.getElementById('piOutsideEarnings') ? document.getElementById('piOutsideEarnings').value : '0',
       lastJobHeld: localStorage.getItem(STORAGE_KEY + '_last_job') || '',
       signatureDataUrl
     };
@@ -1723,6 +1740,7 @@
       syncClaimDateFields();
       if (typeof s.chkAvailAllMonth === 'boolean' && document.getElementById('chkAvailAllMonth')) document.getElementById('chkAvailAllMonth').checked = s.chkAvailAllMonth;
       if (typeof s.chkNoDaysOffOffset === 'boolean' && document.getElementById('chkNoDaysOffOffset')) document.getElementById('chkNoDaysOffOffset').checked = s.chkNoDaysOffOffset;
+      if (document.getElementById('piOutsideEarnings')) document.getElementById('piOutsideEarnings').value = (s.piOutsideEarnings !== undefined && s.piOutsideEarnings !== '') ? s.piOutsideEarnings : '0';
       renderJobRanges();
 
       renderExtraItems();
@@ -1769,6 +1787,8 @@
     if (ocrTargetYear) ocrTargetYear.value = '2026';
     const _noOffsetChk = document.getElementById('chkNoDaysOffOffset');
     if (_noOffsetChk) _noOffsetChk.checked = false;
+    const _piOutClr = document.getElementById('piOutsideEarnings');
+    if (_piOutClr) _piOutClr.value = '0';
     const _availChk = document.getElementById('chkAvailAllMonth');
     if (_availChk) _availChk.checked = false;
     const _sumBar = document.getElementById('ocrSummaryBar');
@@ -3124,6 +3144,8 @@
     formPagesList.forEach(p => { p.style.display = show ? 'flex' : 'none'; });
     const s7 = document.getElementById('step7Panel');
     if (s7) s7.style.display = show ? 'block' : 'none';
+    const s8 = document.getElementById('step8Panel');
+    if (s8) s8.style.display = show ? 'block' : 'none';
   }
 
   function syncSequentialSteps() {
